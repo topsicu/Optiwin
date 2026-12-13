@@ -131,6 +131,10 @@ dotnet test Optiwin.sln -c Release
 
 ## Changelog
 
+### v1.1.2 — Native HLSL Port of `ybouane/liquidglass`
+- Ported [`ybouane/liquidglass`](https://github.com/ybouane/liquidglass)'s optical GLSL pipeline (`rrSDF`, `bevelHeight` curved cross-section, dual-surface biconvex & dome refraction, edge chromatic aberration, edge-weighted 8-tap optical blur, multi-light Blinn-Phong specular, top-biased inner stroke, Fresnel rim, and padded `20px` outer/contact shadow) into `Shaders/LiquidGlass.hlsl` (`ps_3_0`).
+- Updated `LiquidGlassShaderEffect` (`Point4D` register constants `c0..c5`) and `LiquidGlassPanel` (`ShadowPad = 20`, padded `BackdropTarget` Viewbox sampling, `brightness = -0.28` dark-glass preset).
+
 ### v1.1.1 — iPhone iOS 26 GPU HLSL Liquid Glass Shader & Smoked Dark Tuning
 - Replaced the bright XAML glass overlays in `LiquidGlassPanel` with a real GPU-compiled **HLSL `ps_3_0` Pixel Shader** (`Shaders/LiquidGlass.hlsl` -> `LiquidGlass.ps` via `scripts/compile-shaders.ps1` + `d3dcompiler_47.dll`, exposed by `Controls/LiquidGlassShaderEffect.cs`).
 - Shader implements signed-distance-field (`sdRoundedBox`) anti-aliased pill geometry, curved-perimeter optical lens refraction, subtle chromatic RGB edge dispersion, inner bezel depth shadow, razor-thin directional Fresnel catch-light, and cursor-tracking specular sheen.

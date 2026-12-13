@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
+using System.Windows.Media.Media3D;
 using Optiwin.App.Resources;
 
 namespace Optiwin.App.Controls;
@@ -11,6 +11,8 @@ namespace Optiwin.App.Controls;
 [ContentProperty(nameof(GlassContent))]
 public partial class LiquidGlassPanel : UserControl
 {
+    private const double ShadowPad = 20.0;
+
     public static readonly DependencyProperty BackdropTargetProperty =
         DependencyProperty.Register(
             nameof(BackdropTarget),
@@ -30,7 +32,56 @@ public partial class LiquidGlassPanel : UserControl
             nameof(BlurRadius),
             typeof(double),
             typeof(LiquidGlassPanel),
-            new PropertyMetadata(24.0));
+            new PropertyMetadata(24.0, OnShaderParameterChanged));
+
+    public static readonly DependencyProperty RefractionProperty =
+        DependencyProperty.Register(
+            nameof(Refraction),
+            typeof(double),
+            typeof(LiquidGlassPanel),
+            new PropertyMetadata(0.69, OnShaderParameterChanged));
+
+    public static readonly DependencyProperty ChromAberrationProperty =
+        DependencyProperty.Register(
+            nameof(ChromAberration),
+            typeof(double),
+            typeof(LiquidGlassPanel),
+            new PropertyMetadata(0.05, OnShaderParameterChanged));
+
+    public static readonly DependencyProperty BlurAmountProperty =
+        DependencyProperty.Register(
+            nameof(BlurAmount),
+            typeof(double),
+            typeof(LiquidGlassPanel),
+            new PropertyMetadata(0.22, OnShaderParameterChanged));
+
+    public static readonly DependencyProperty FresnelProperty =
+        DependencyProperty.Register(
+            nameof(Fresnel),
+            typeof(double),
+            typeof(LiquidGlassPanel),
+            new PropertyMetadata(1.0, OnShaderParameterChanged));
+
+    public static readonly DependencyProperty EdgeHighlightProperty =
+        DependencyProperty.Register(
+            nameof(EdgeHighlight),
+            typeof(double),
+            typeof(LiquidGlassPanel),
+            new PropertyMetadata(0.05, OnShaderParameterChanged));
+
+    public static readonly DependencyProperty ZRadiusProperty =
+        DependencyProperty.Register(
+            nameof(ZRadius),
+            typeof(double),
+            typeof(LiquidGlassPanel),
+            new PropertyMetadata(40.0, OnShaderParameterChanged));
+
+    public static readonly DependencyProperty BevelModeProperty =
+        DependencyProperty.Register(
+            nameof(BevelMode),
+            typeof(double),
+            typeof(LiquidGlassPanel),
+            new PropertyMetadata(0.0, OnShaderParameterChanged));
 
     public static readonly DependencyProperty GlassContentProperty =
         DependencyProperty.Register(
@@ -38,6 +89,8 @@ public partial class LiquidGlassPanel : UserControl
             typeof(object),
             typeof(LiquidGlassPanel),
             new PropertyMetadata(null));
+
+    private double _hoverAmount;
 
     public Visual? BackdropTarget
     {
@@ -57,6 +110,48 @@ public partial class LiquidGlassPanel : UserControl
         set => SetValue(BlurRadiusProperty, value);
     }
 
+    public double Refraction
+    {
+        get => (double)GetValue(RefractionProperty);
+        set => SetValue(RefractionProperty, value);
+    }
+
+    public double ChromAberration
+    {
+        get => (double)GetValue(ChromAberrationProperty);
+        set => SetValue(ChromAberrationProperty, value);
+    }
+
+    public double BlurAmount
+    {
+        get => (double)GetValue(BlurAmountProperty);
+        set => SetValue(BlurAmountProperty, value);
+    }
+
+    public double Fresnel
+    {
+        get => (double)GetValue(FresnelProperty);
+        set => SetValue(FresnelProperty, value);
+    }
+
+    public double EdgeHighlight
+    {
+        get => (double)GetValue(EdgeHighlightProperty);
+        set => SetValue(EdgeHighlightProperty, value);
+    }
+
+    public double ZRadius
+    {
+        get => (double)GetValue(ZRadiusProperty);
+        set => SetValue(ZRadiusProperty, value);
+    }
+
+    public double BevelMode
+    {
+        get => (double)GetValue(BevelModeProperty);
+        set => SetValue(BevelModeProperty, value);
+    }
+
     public object? GlassContent
     {
         get => GetValue(GlassContentProperty);
@@ -68,18 +163,24 @@ public partial class LiquidGlassPanel : UserControl
         InitializeComponent();
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
-        SizeChanged += (_, _) => UpdateGlassGeometryAndBackdrop();
+        SizeChanged += (_, _) => UpdateShaderAndBackdrop();
         LayoutUpdated += OnPanelLayoutUpdated;
-        MouseMove += OnPanelMouseMove;
-        MouseEnter += OnPanelMouseEnter;
-        MouseLeave += OnPanelMouseLeave;
+        MouseEnter += (_, _) =>
+        {
+            _hoverAmount = 1.0;
+            UpdateShaderUniforms();
+        };
+        MouseLeave += (_, _) =>
+        {
+            _hoverAmount = 0.0;
+            UpdateShaderUniforms();
+        };
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         ThemeManager.ThemeChanged += OnThemeChanged;
-        GlassShader.IsDarkMode = ThemeManager.IsDarkTheme ? 1.0 : 0.0;
-        UpdateGlassGeometryAndBackdrop();
+        UpdateShaderAndBackdrop();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -87,16 +188,21 @@ public partial class LiquidGlassPanel : UserControl
         ThemeManager.ThemeChanged -= OnThemeChanged;
     }
 
-    private void OnThemeChanged(bool isDark)
-    {
-        GlassShader.IsDarkMode = isDark ? 1.0 : 0.0;
-    }
+    private void OnThemeChanged(bool isDark) => UpdateShaderUniforms();
 
     private static void OnVisualLayoutPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is LiquidGlassPanel panel)
         {
-            panel.UpdateGlassGeometryAndBackdrop();
+            panel.UpdateShaderAndBackdrop();
+        }
+    }
+
+    private static void OnShaderParameterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is LiquidGlassPanel panel)
+        {
+            panel.UpdateShaderUniforms();
         }
     }
 
@@ -108,17 +214,31 @@ public partial class LiquidGlassPanel : UserControl
         }
     }
 
-    private void UpdateGlassGeometryAndBackdrop()
+    private void UpdateShaderAndBackdrop()
     {
-        if (ActualWidth > 0 && ActualHeight > 0)
-        {
-            var r = Math.Min(GlassCornerRadius.TopLeft, Math.Min(ActualWidth, ActualHeight) / 2.0);
-            ClippedSurface.Clip = new RectangleGeometry(new Rect(0, 0, ActualWidth, ActualHeight), r, r);
-            GlassShader.Size = new Point(ActualWidth, ActualHeight);
-            GlassShader.CornerRadius = r;
-        }
-
+        UpdateShaderUniforms();
         UpdateBackdropViewbox();
+    }
+
+    private void UpdateShaderUniforms()
+    {
+        var w = Math.Max(ActualWidth, 2.0);
+        var h = Math.Max(ActualHeight, 2.0);
+        var r = Math.Min(GlassCornerRadius.TopLeft, Math.Min(w, h) * 0.5);
+        var isDark = ThemeManager.IsDarkTheme;
+
+        GlassShader.Size = new Point(w, h);
+        GlassShader.GeometryParams = new Point4D(r, ZRadius, ShadowPad, BevelMode);
+        GlassShader.OpticsParams = new Point4D(Refraction, ChromAberration, BlurAmount, Fresnel);
+
+        // Dark mode uses ybouane/liquidglass dark-glass brightness (-0.28) so glass stays deep & smoked, never bright
+        var brightness = isDark ? -0.28 : 0.04;
+        var specular = isDark ? 0.04 : 0.02;
+        var tint = isDark ? 0.08 : 0.12;
+        GlassShader.LightingParams = new Point4D(EdgeHighlight, specular, brightness, tint);
+
+        GlassShader.ShadowColorParams = new Point4D(isDark ? 0.34 : 0.22, 10.0, 2.0, 0.0);
+        GlassShader.StateParams = new Point4D(1.0, isDark ? 1.0 : 0.0, _hoverAmount, 0.0);
     }
 
     private void UpdateBackdropViewbox()
@@ -138,7 +258,12 @@ public partial class LiquidGlassPanel : UserControl
             var transform = TransformToVisual(BackdropTarget);
             var topLeft = transform.Transform(new Point(0, 0));
 
-            var rect = new Rect(topLeft.X, topLeft.Y, ActualWidth, ActualHeight);
+            var rect = new Rect(
+                topLeft.X - ShadowPad,
+                topLeft.Y - ShadowPad,
+                ActualWidth + ShadowPad * 2.0,
+                ActualHeight + ShadowPad * 2.0);
+
             if (BackdropBrush.Viewbox != rect)
             {
                 BackdropBrush.Viewbox = rect;
@@ -148,27 +273,5 @@ public partial class LiquidGlassPanel : UserControl
         {
             // Visual tree may be mid-detach during tab or theme switch
         }
-    }
-
-    private void OnPanelMouseEnter(object sender, MouseEventArgs e)
-    {
-        var anim = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(180));
-        GlassShader.BeginAnimation(LiquidGlassShaderEffect.HoverAmountProperty, anim);
-    }
-
-    private void OnPanelMouseLeave(object sender, MouseEventArgs e)
-    {
-        var anim = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(260));
-        GlassShader.BeginAnimation(LiquidGlassShaderEffect.HoverAmountProperty, anim);
-    }
-
-    private void OnPanelMouseMove(object sender, MouseEventArgs e)
-    {
-        if (ActualWidth <= 0 || ActualHeight <= 0) return;
-
-        var pos = e.GetPosition(this);
-        GlassShader.MousePos = new Point(
-            Math.Clamp(pos.X / ActualWidth, 0.0, 1.0),
-            Math.Clamp(pos.Y / ActualHeight, 0.0, 1.0));
     }
 }

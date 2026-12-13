@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Media.Media3D;
 
 namespace Optiwin.App.Controls;
 
@@ -19,35 +20,42 @@ public sealed class LiquidGlassShaderEffect : ShaderEffect
             nameof(Size),
             typeof(Point),
             typeof(LiquidGlassShaderEffect),
-            new UIPropertyMetadata(new Point(300, 48), PixelShaderConstantCallback(0)));
+            new UIPropertyMetadata(new Point(320, 48), PixelShaderConstantCallback(0)));
 
-    public static readonly DependencyProperty MousePosProperty =
+    public static readonly DependencyProperty GeometryParamsProperty =
         DependencyProperty.Register(
-            nameof(MousePos),
-            typeof(Point),
+            nameof(GeometryParams),
+            typeof(Point4D),
             typeof(LiquidGlassShaderEffect),
-            new UIPropertyMetadata(new Point(0.5, 0.5), PixelShaderConstantCallback(1)));
+            new UIPropertyMetadata(new Point4D(24, 40, 20, 0), PixelShaderConstantCallback(1)));
 
-    public static readonly DependencyProperty CornerRadiusProperty =
+    public static readonly DependencyProperty OpticsParamsProperty =
         DependencyProperty.Register(
-            nameof(CornerRadius),
-            typeof(double),
+            nameof(OpticsParams),
+            typeof(Point4D),
             typeof(LiquidGlassShaderEffect),
-            new UIPropertyMetadata(24.0, PixelShaderConstantCallback(2)));
+            new UIPropertyMetadata(new Point4D(0.69, 0.05, 0.22, 1.0), PixelShaderConstantCallback(2)));
 
-    public static readonly DependencyProperty IsDarkModeProperty =
+    public static readonly DependencyProperty LightingParamsProperty =
         DependencyProperty.Register(
-            nameof(IsDarkMode),
-            typeof(double),
+            nameof(LightingParams),
+            typeof(Point4D),
             typeof(LiquidGlassShaderEffect),
-            new UIPropertyMetadata(1.0, PixelShaderConstantCallback(3)));
+            new UIPropertyMetadata(new Point4D(0.05, 0.0, -0.28, 0.0), PixelShaderConstantCallback(3)));
 
-    public static readonly DependencyProperty HoverAmountProperty =
+    public static readonly DependencyProperty ShadowColorParamsProperty =
         DependencyProperty.Register(
-            nameof(HoverAmount),
-            typeof(double),
+            nameof(ShadowColorParams),
+            typeof(Point4D),
             typeof(LiquidGlassShaderEffect),
-            new UIPropertyMetadata(0.0, PixelShaderConstantCallback(4)));
+            new UIPropertyMetadata(new Point4D(0.32, 10.0, 2.0, 0.0), PixelShaderConstantCallback(4)));
+
+    public static readonly DependencyProperty StateParamsProperty =
+        DependencyProperty.Register(
+            nameof(StateParams),
+            typeof(Point4D),
+            typeof(LiquidGlassShaderEffect),
+            new UIPropertyMetadata(new Point4D(1.0, 1.0, 0.0, 0.0), PixelShaderConstantCallback(5)));
 
     public Brush Input
     {
@@ -61,28 +69,34 @@ public sealed class LiquidGlassShaderEffect : ShaderEffect
         set => SetValue(SizeProperty, value);
     }
 
-    public Point MousePos
+    public Point4D GeometryParams
     {
-        get => (Point)GetValue(MousePosProperty);
-        set => SetValue(MousePosProperty, value);
+        get => (Point4D)GetValue(GeometryParamsProperty);
+        set => SetValue(GeometryParamsProperty, value);
     }
 
-    public double CornerRadius
+    public Point4D OpticsParams
     {
-        get => (double)GetValue(CornerRadiusProperty);
-        set => SetValue(CornerRadiusProperty, value);
+        get => (Point4D)GetValue(OpticsParamsProperty);
+        set => SetValue(OpticsParamsProperty, value);
     }
 
-    public double IsDarkMode
+    public Point4D LightingParams
     {
-        get => (double)GetValue(IsDarkModeProperty);
-        set => SetValue(IsDarkModeProperty, value);
+        get => (Point4D)GetValue(LightingParamsProperty);
+        set => SetValue(LightingParamsProperty, value);
     }
 
-    public double HoverAmount
+    public Point4D ShadowColorParams
     {
-        get => (double)GetValue(HoverAmountProperty);
-        set => SetValue(HoverAmountProperty, value);
+        get => (Point4D)GetValue(ShadowColorParamsProperty);
+        set => SetValue(ShadowColorParamsProperty, value);
+    }
+
+    public Point4D StateParams
+    {
+        get => (Point4D)GetValue(StateParamsProperty);
+        set => SetValue(StateParamsProperty, value);
     }
 
     public LiquidGlassShaderEffect()
@@ -90,9 +104,10 @@ public sealed class LiquidGlassShaderEffect : ShaderEffect
         PixelShader = CompiledShader;
         UpdateShaderValue(InputProperty);
         UpdateShaderValue(SizeProperty);
-        UpdateShaderValue(MousePosProperty);
-        UpdateShaderValue(CornerRadiusProperty);
-        UpdateShaderValue(IsDarkModeProperty);
-        UpdateShaderValue(HoverAmountProperty);
+        UpdateShaderValue(GeometryParamsProperty);
+        UpdateShaderValue(OpticsParamsProperty);
+        UpdateShaderValue(LightingParamsProperty);
+        UpdateShaderValue(ShadowColorParamsProperty);
+        UpdateShaderValue(StateParamsProperty);
     }
 }
