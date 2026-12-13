@@ -4,6 +4,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using Optiwin.Core.Engine;
 using Optiwin.Core.Models;
+using Wpf.Ui.Controls;
 
 namespace Optiwin.App.Converters;
 
@@ -113,6 +114,18 @@ public sealed class ReversibilityNoteConverter : IValueConverter
             }
             : string.Empty;
     }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+public sealed class BoolToAppearanceConverter : IValueConverter
+{
+    public ControlAppearance TrueAppearance { get; set; } = ControlAppearance.Primary;
+    public ControlAppearance FalseAppearance { get; set; } = ControlAppearance.Secondary;
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is bool b && b ? TrueAppearance : FalseAppearance;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         Binding.DoNothing;

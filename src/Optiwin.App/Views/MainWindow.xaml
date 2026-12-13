@@ -10,7 +10,7 @@
                  MinHeight="660"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True"
-                 WindowBackdropType="Mica">
+                 WindowBackdropType="Auto">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -152,20 +152,11 @@
                             <DataTemplate>
                                 <ui:Button HorizontalAlignment="Stretch"
                                            HorizontalContentAlignment="Left"
+                                           Appearance="{Binding IsSelected, Converter={StaticResource SidebarTabAppearance}}"
                                            Margin="0,0,0,4"
                                            Padding="12,10"
                                            Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                            CommandParameter="{Binding}">
-                                    <ui:Button.Style>
-                                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-                                            <Setter Property="Appearance" Value="Transparent" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                    <Setter Property="Appearance" Value="Secondary" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </ui:Button.Style>
                                     <StackPanel Orientation="Horizontal">
                                         <ui:SymbolIcon Symbol="{Binding Icon}" Margin="0,0,10,0" />
                                         <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -181,20 +172,11 @@
                             <DataTemplate>
                                 <ui:Button HorizontalAlignment="Stretch"
                                            HorizontalContentAlignment="Left"
+                                           Appearance="{Binding IsSelected, Converter={StaticResource SidebarTabAppearance}}"
                                            Margin="0,4,0,0"
                                            Padding="12,10"
                                            Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                            CommandParameter="{Binding}">
-                                    <ui:Button.Style>
-                                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-                                            <Setter Property="Appearance" Value="Transparent" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                    <Setter Property="Appearance" Value="Secondary" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </ui:Button.Style>
                                     <StackPanel Orientation="Horizontal">
                                         <ui:SymbolIcon Symbol="{Binding Icon}" Margin="0,0,10,0" />
                                         <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />

@@ -1,4 +1,6 @@
+using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Optiwin.App.Navigation;
 using Optiwin.App.ViewModels;
@@ -23,22 +25,72 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        base.OnStartup(e);
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
 
-        var services = new ServiceCollection();
-        ConfigureServices(services, e.Args);
-        _serviceProvider = services.BuildServiceProvider();
+        try
+        {
+            base.OnStartup(e);
 
-        // Apply saved theme before creating the main window
-        var settingsStore = _serviceProvider.GetRequiredService<SettingsStore>();
-        var settings = settingsStore.Load();
-        ApplicationThemeManager.Apply(settings.IsDarkTheme ? ApplicationTheme.Dark : ApplicationTheme.Light);
+            var services = new ServiceCollection();
+            ConfigureServices(services, e.Args);
+            _serviceProvider = services.BuildServiceProvider();
 
-        var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
-        MainWindow = mainWindow;
-        mainWindow.Show();
+            // Apply saved theme before creating the main window
+            var settingsStore = _serviceProvider.GetRequiredService<SettingsStore>();
+            var settings = settingsStore.Load();
+            ApplicationThemeManager.Apply(settings.IsDarkTheme ? ApplicationTheme.Dark : ApplicationTheme.Light);
 
-        _ = mainWindow.ViewModel.InitializeAsync();
+            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+            MainWindow = mainWindow;
+            mainWindow.Show();
+
+            _ = mainWindow.ViewModel.InitializeAsync();
+        }
+        catch (Exception ex)
+        {
+            RecordCrash("Startup", ex);
+            MessageBox.Show(
+                $"Optiwin failed to start:\n\n{ex.Message}\n\nDetails saved to %LocalAppData%\\Optiwin\\logs\\crash.log",
+                "Optiwin Startup Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        RecordCrash("Dispatcher", e.Exception);
+        MessageBox.Show(
+            $"An unexpected error occurred:\n\n{e.Exception.Message}\n\nDetails saved to %LocalAppData%\\Optiwin\\logs\\crash.log",
+            "Optiwin Error",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+        e.Handled = true;
+    }
+
+    private static void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is Exception ex)
+        {
+            RecordCrash("AppDomain", ex);
+        }
+    }
+
+    private static void RecordCrash(string source, Exception ex)
+    {
+        try
+        {
+            var paths = new AppDataPaths();
+            var crashFile = Path.Combine(paths.LogsDirectory, "crash.log");
+            var entry = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{source}] {ex}{Environment.NewLine}{new string('-', 60)}{Environment.NewLine}";
+            File.AppendAllText(crashFile, entry);
+        }
+        catch
+        {
+            // Ignore crash logger failure
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)

@@ -23,7 +23,7 @@
                                Command="{Binding ToggleConsoleCommand}"
                                Padding="6,3">
                         <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Symbol="Terminal24" Margin="0,0,8,0" />
+                            <ui:SymbolIcon Symbol="WindowConsole20" Margin="0,0,8,0" />
                             <TextBlock Text="Live Console &amp; Execution Log" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding LogEntries.Count, StringFormat=' ({0})'}" Opacity="0.7" FontSize="12" VerticalAlignment="Center" />
                         </StackPanel>

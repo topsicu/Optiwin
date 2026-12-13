@@ -111,18 +111,9 @@
                     <DataTemplate>
                         <ui:Button Margin="0,0,8,0"
                                    Padding="12,6"
+                                   Appearance="{Binding IsSelected, Converter={StaticResource CategoryPillAppearance}}"
                                    Command="{Binding DataContext.SelectCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                    CommandParameter="{Binding}">
-                            <ui:Button.Style>
-                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-                                    <Setter Property="Appearance" Value="Secondary" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="Appearance" Value="Primary" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ui:Button.Style>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding TotalCount, StringFormat=' ({0})'}" Opacity="0.75" VerticalAlignment="Center" />

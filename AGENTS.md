@@ -129,6 +129,12 @@ dotnet test Optiwin.sln -c Release
 
 ## Changelog
 
+### v1.0.1 — Startup XAML & Backdrop Hardening
+- Fixed startup `XamlParseException` in `Controls/ConsoleDrawer.xaml` (`Terminal24` -> valid `WindowConsole20` symbol in `WPF-UI 3.0.5`).
+- Added `BoolToAppearanceConverter` in `Converters/ValueConverters.cs` and `ThemeStyles.xaml`, replacing inline `ui:Button` style triggers in `MainWindow.xaml` and `OptimizeView.xaml`.
+- Changed `MainWindow.xaml` `WindowBackdropType` to `Auto` for clean Windows 10 & Windows 11 compatibility.
+- Added global unhandled exception handlers in `App.xaml.cs` logging fatal errors to `%LocalAppData%\Optiwin\logs\crash.log` with a user-visible `MessageBox`.
+
 ### v1.0.0 — Initial Release (Optimization Tab + Core Engine)
 - Created `Optiwin.Core`, `Optiwin.App` (WPF + `Wpf.Ui` Fluent UI), and `Optiwin.Core.Tests`.
 - Implemented dual-edition `Win10EditionModule` & `Win11EditionModule` auto-routing via `OsVersionDetector`.

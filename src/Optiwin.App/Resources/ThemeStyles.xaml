@@ -9,6 +9,8 @@
     <conv:LogSeverityToBrushConverter x:Key="LogSeverityToBrush" />
     <conv:BytesToReadableConverter x:Key="BytesToReadable" />
     <conv:ReversibilityNoteConverter x:Key="ReversibilityNote" />
+    <conv:BoolToAppearanceConverter x:Key="CategoryPillAppearance" TrueAppearance="Primary" FalseAppearance="Secondary" />
+    <conv:BoolToAppearanceConverter x:Key="SidebarTabAppearance" TrueAppearance="Secondary" FalseAppearance="Transparent" />
 
     <!-- Pill & Badge Styles -->
     <Style x:Key="BadgeBorderStyle" TargetType="Border">
