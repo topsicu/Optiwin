@@ -93,8 +93,10 @@
                 </Grid>
 
                 <!-- 8 Category Pills -->
-                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                <ScrollViewer x:Name="CategoryScrollViewer"
+                              HorizontalScrollBarVisibility="Hidden"
                               VerticalScrollBarVisibility="Disabled"
+                              PreviewMouseWheel="CategoryScrollViewer_PreviewMouseWheel"
                               Margin="0,0,0,16">
                     <ItemsControl ItemsSource="{Binding Categories}">
                         <ItemsControl.ItemsPanel>

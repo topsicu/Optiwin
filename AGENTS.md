@@ -133,6 +133,7 @@ dotnet test Optiwin.sln -c Release
 - Replaced standard Windows window chrome and heavy side rail with a borderless custom **macOS-style top bar** (`WindowChrome` + `WM_GETMINMAXINFO` taskbar-safe maximize, interactive traffic lights `×` `−` `+`, compact edition & RAM indicators, console drawer toggle, and Light/Dark theme toggle).
 - Built native **`LiquidGlassPanel`** control (`Controls/LiquidGlassPanel.xaml(.cs)`) using live sibling `VisualBrush` refraction/zoom, GPU `BlurEffect`, translucent tint, top caustic sheen, mouse-tracking specular glow, and Fresnel rim border.
 - Moved `IAppTab` navigation into a centered **floating Liquid Glass pill** at the top of the workspace and converted the Optimize action bar into a **floating Liquid Glass capsule** at the bottom, with translucent glass cards across all views and `GlassThemeDark` / `GlassThemeLight` theme switching via `ThemeManager`.
+- Hid the category strip's horizontal scrollbar (`OptimizeView.xaml`) and added hover mouse-wheel horizontal scrolling (`CategoryScrollViewer_PreviewMouseWheel`).
 
 ### v1.0.1 — Startup XAML & Backdrop Hardening
 - Fixed startup `XamlParseException` in `Controls/ConsoleDrawer.xaml` (`Terminal24` -> valid `WindowConsole20` symbol in `WPF-UI 3.0.5`).
