@@ -1,0 +1,135 @@
+# AGENTS.md — Optiwin Project Guide & Change Log
+
+> **Important for all future agents & sessions:**
+> Read this file completely before modifying code, adding tabs, or adjusting Windows tweaks. Every feature, architectural boundary, and safety rule is documented here.
+
+---
+
+## Non-Negotiable Hard Rules
+
+1. **NEVER `git push` without explicit user review and approval.** You may commit locally on `main`, inspect diffs, and run tests, but never push to GitHub (`https://github.com/topsicu/Optiwin.git`) unless the user explicitly tells you to push after reviewing.
+2. **Pure native desktop app only — NOT a web app.** Optiwin is built with **C# / WPF on .NET 8** (`Wpf.Ui` Fluent Design) and ships as a **self-contained single-file portable `.exe`** (`dist/Optiwin.exe`). Never introduce Electron, WebView2, Node/React/web UI servers, or external installers.
+3. **Keep the directory next to `Optiwin.exe` completely clean.** All runtime data (`settings.json`, `backups/`, `profiles/`, `logs/`) MUST be stored under `%LocalAppData%\Optiwin\` via `AppDataPaths`.
+4. **Keep Windows 10 and Windows 11 mini-versions cleanly separated.** OS-specific tweaks belong exclusively in `Win10EditionModule` or `Win11EditionModule` — never leak Win10 tweaks into Win11 or vice versa.
+5. **Update `AGENTS.md` on every feature or architectural change** so future agents and chats stay aligned.
+6. **Never modify the host OS during automated tests.** All xUnit tests must stay read-only or operate inside isolated temporary directories (`AppDataPaths(tempRoot)`).
+
+---
+
+## Project Architecture
+
+```text
+Optiwin/
+├── Optiwin.sln
+├── AGENTS.md
+├── scripts/
+│   └── publish-portable.ps1        # Runs tests + publishes single-file dist/Optiwin.exe
+├── src/
+│   ├── Optiwin.Core/               # OS-agnostic engine, models, storage, Win10 & Win11 editions
+│   │   ├── Detection/              # OsVersionDetector (Build < 22000 => Win10, >= 22000 => Win11), SystemInfoService
+│   │   ├── Editions/
+│   │   │   ├── IWindowsEditionModule.cs
+│   │   │   ├── SharedTweaksCatalog.cs
+│   │   │   ├── Win10/Win10EditionModule.cs
+│   │   │   └── Win11/Win11EditionModule.cs
+│   │   ├── Engine/                 # RegistryHelper, ServiceHelper, ScheduledTaskHelper, AppxHelper,
+│   │   │                           # NetworkHelper, PowerPlanHelper, CleanupEngine, RestorePointService,
+│   │   │                           # ExplorerHelper, OptimizationEngine
+│   │   ├── Models/                 # TweakDefinition, TweakActions, BackupSnapshot, PresetProfile, etc.
+│   │   └── Storage/                # AppDataPaths, AppLogger, SettingsStore, BackupStore, ProfileStore
+│   └── Optiwin.App/                # Native WPF (.NET 8) Fluent UI shell
+│       ├── app.manifest            # UAC requireAdministrator + PerMonitorV2 DPI + Win10/11 GUID
+│       ├── Navigation/             # IAppTab + BuiltInTabs (OptimizeTab, BackupsTab, SettingsTab)
+│       ├── Controls/               # TweakCard, ConsoleDrawer
+│       ├── ViewModels/             # MainWindowViewModel, OptimizeViewModel, BackupsViewModel, SettingsViewModel
+│       ├── Views/                  # MainWindow, OptimizeView, BackupsView, SettingsView
+│       ├── Converters/             # Risk colors, log severity colors, byte formatting, reversibility text
+│       └── Resources/              # ThemeStyles.xaml (Dark/Light compatible DynamicResources)
+└── tests/
+    └── Optiwin.Core.Tests/         # xUnit tests (OS detection, dual-edition integrity, backup/profile JSON, cleanup)
+```
+
+### Dual-Edition Bootstrap ("2 Mini-Versions")
+- On startup (`App.xaml.cs`), `SystemInfoService` calls `OsVersionDetector.DetectHost(args)`.
+- Build `< 22000` loads **`Win10EditionModule`**; Build `>= 22000` loads **`Win11EditionModule`**.
+- Optional CLI flag `--force-edition=win10` or `--force-edition=win11` overrides the loaded module for UI/catalog inspection across OS versions.
+
+### Extensible Multi-Tab Sidebar (`IAppTab`)
+Future major tabs (e.g., Software Installer, Startup Manager, System Monitor) plug into the left navigation rail cleanly:
+1. Create a View (`Views/MyNewView.xaml`) and ViewModel (`ViewModels/MyNewViewModel.cs`).
+2. Implement `IAppTab` (`Id`, `Title`, `Icon`, `Order`, `Placement`, `ViewModelType`, `ViewType`).
+3. Register the `IAppTab`, ViewModel, and View in `App.xaml.cs` `ConfigureServices(...)`. `MainWindow` binds dynamically to `PrimaryTabs` and `FooterTabs`.
+
+---
+
+## Implemented Features (v1 — Windows Optimization Tab)
+
+### Shell & Global UX
+- **Immediate UAC Elevation** via `app.manifest`.
+- **Compact Header Status Strip**: Active Edition (`Windows 10 Edition` / `Windows 11 Edition` + Build), Admin badge, CPU + RAM snapshot, live Pending changes badge, and Light/Dark theme toggle.
+- **Collapsible Live Console Drawer**: Real-time color-coded log output from `AppLogger` (also written daily to `%LocalAppData%\Optiwin\logs\optiwin_yyyyMMdd.log`) with `Clear` and `Export Log`.
+- **Contextual Restart Banner**: Automatically prompts after applying Explorer UI tweaks (with a one-click **`Restart Explorer`** button) or reboot-requiring tweaks (e.g., HAGS, Winsock reset).
+
+### Optimize Tab (`OptimizeView`)
+- **Live State Detection**: Scans Registry (64-bit view), Win32 Services, Scheduled Tasks (single batch query), Appx packages (single batch query), Power Plan, Hibernation, and DNS on launch so toggles reflect actual PC state.
+- **Batch Select & Apply**: Toggle switches mark pending deltas (`Pending` pill) without mutating Windows until clicking **`Apply Selected`**.
+- **Optional System Restore Point**: Checkbox `[ ] Create System Restore Point before applying` in the sticky bottom Apply bar (user-controlled; default configurable in Settings).
+- **Automatic Pre-Apply JSON Backup**: Every batch saves exact pre-edit values (Registry values & absence, Registry keys, Service startup modes & running status, Scheduled Task states, Power Plan GUID, and per-adapter DNS config) to `%LocalAppData%\Optiwin\backups\`.
+- **Presets & Profiles**: Built-in `Safe Recommended`, `Gaming / Low Latency`, and `Max Privacy & Debloat` presets (tailored per Win10/Win11 edition), plus **`Import JSON`** and **`Export JSON`**.
+- **Search & Filters**: Real-time search (matches title, description, and technical details/registry paths) + Risk Level filter + State filter (`All`, `Enabled`, `Disabled`, `Pending Changes`).
+- **Hover Tooltips & Risk Badges**: Every tweak card shows `Safe` / `Moderate` / `Advanced` badges, reversibility indicators (`Store Reinstall`, `One-Shot`), and a tooltip detailing exact Registry keys, service names, Appx IDs, or commands.
+
+### All 8 Optimization Categories
+1. **Bloatware / Appx**:
+   - *Shared*: Xbox/Gaming Overlay apps, Bing Weather/News/Finance/Sports, Solitaire, Feedback Hub/Get Help/Tips, Phone Link, Windows Maps, Sound Recorder, OneDrive official uninstaller (`Moderate`).
+   - *Win10*: Cortana App, People, Skype, Mixed Reality Portal, 3D Viewer, Paint 3D, Print 3D, Mail & Calendar, Groove Music, Movies & TV.
+   - *Win11*: Clipchamp, Copilot & Bing Search Appx, Consumer Teams / MSTeams, New Outlook, Quick Assist, Dev Home, Microsoft To Do.
+2. **Privacy & Telemetry**:
+   - *Shared*: Diagnostic Telemetry (`AllowTelemetry=0`), Advertising ID & App Launch Tracking, Tailored Experiences & Input Personalization, Activity History & Cloud Sync, Bing Web Search in Start off, System Location (`Moderate`), Telemetry Scheduled Tasks group (`Microsoft Compatibility Appraiser`, `ProgramDataUpdater`, `Consolidator`, `UsbCeip`, `QueueReporting`, `DmClient`, `XblGameSaveTask`).
+   - *Win10*: Disable Cortana Policy (`AllowCortana=0`), Disable Timeline (`EnableTimeline=0`).
+   - *Win11*: Disable Windows Copilot (`TurnOffWindowsCopilot=1`), Disable Recall AI Snapshots (`DisableAIDataAnalysis=1`), Disable Search Highlights.
+3. **Services Optimizer** (Win32 `ChangeServiceConfigW`):
+   - `DiagTrack` & `dmwappushservice`, Legacy services (`Fax`, `MapsBroker`, `RemoteRegistry`, `RetailDemo`), Diagnostic Policy (`DPS`, `WdiServiceHost` -> Manual), Xbox services (`Moderate`), `SysMain` (`Moderate`), `WSearch` (`Moderate`), `Spooler` (`Moderate`), Geolocation/Biometrics `lfsvc`/`WbioSrvc` (`Advanced`).
+4. **Network & Internet**:
+   - Fast DNS Switcher (Cloudflare, Google, Quad9, AdGuard, DHCP), Disable Delivery Optimization P2P (`DODownloadMode=0`), Disable Network Throttling Index & `SystemResponsiveness=0`, TCP Autotuning & RSS optimization, Disable Nagle's Algorithm (`Moderate`), Flush DNS Cache (`One-Shot`), Reset Winsock Catalog (`Advanced`, `One-Shot`, Reboot).
+5. **Storage & Cleanup**:
+   - Live MB/GB size scanner + safe locked-file-tolerant cleaner for: User `%TEMP%`, `C:\Windows\Temp`, `C:\Windows\Prefetch`, Windows Update Download Cache (safely stops/restarts `wuauserv`), Delivery Optimization Cache, Explorer Thumbnail Cache, DirectX/NVIDIA/AMD Shader Caches, Windows Error Reporting & Crash Dumps, Recycle Bin (`SHEmptyRecycleBinW`), Windows CBS & DISM Logs (`Moderate`).
+   - Toggle: Disable Hibernation (`powercfg /h off`, `Moderate`).
+6. **Performance & Gaming**:
+   - Ultimate Performance Power Plan, Game Mode ON, Disable Game Bar & Game DVR, Disable Mouse Acceleration, Optimize Visual Effects (preserving smooth fonts & thumbnails), Remove Startup App Delay, Hardware-Accelerated GPU Scheduling / HAGS (`Moderate`, Reboot), Disable Fullscreen Optimizations (`Moderate`), Disable CPU Power Throttling (`Moderate`), Background Apps policy (`Win10` vs `Win11`).
+7. **UI & Explorer**:
+   - *Shared*: Show File Extensions, Show Hidden Files, Open Explorer to `This PC`, Disable Start/Settings/Lockscreen Ads & Suggestions, Disable Sticky Keys Popup.
+   - *Win10*: Disable News & Interests, Hide Meet Now, Hide Cortana Button, Hide Task View Button.
+   - *Win11*: Restore Classic Right-Click Context Menu (`{86ca1aa0-...}`), Left-Align Taskbar, Hide Widgets Button, Hide Chat/Teams Button, Hide Copilot Button, Disable Start Recommended Ads.
+8. **Windows Update**:
+   - Prevent Auto-Reboot While Logged On, Disable Store Auto-Updates, Exclude Drivers from Windows Update (`Moderate`), Security-Only Deferral (Feature 365d / Quality 4d, `Moderate`), Pause Updates 35 Days (`Moderate`).
+
+### Backups & Undo (`BackupsView`) & Settings (`SettingsView`)
+- **Backups & Undo**: Lists saved JSON snapshots newest-first, lets the user expand and inspect exact captured values, click **`Restore Snapshot`** for full rollback, or **`Delete`** old snapshots.
+- **Settings**: Light/Dark theme switch, default Restore Point toggle, detected OS Edition/hardware summary, and **`Open Data Folder`** shortcut to `%LocalAppData%\Optiwin`.
+
+---
+
+## Build, Test & Portable Publish Commands
+
+> Note: `.NET 8 SDK` is installed at `%LocalAppData%\Microsoft\dotnet`.
+
+```powershell
+# Build Release
+dotnet build Optiwin.sln -c Release
+
+# Run automated xUnit tests
+dotnet test Optiwin.sln -c Release
+
+# Test + publish single-file self-contained portable dist\Optiwin.exe
+.\scripts\publish-portable.ps1
+```
+
+---
+
+## Changelog
+
+### v1.0.0 — Initial Release (Optimization Tab + Core Engine)
+- Created `Optiwin.Core`, `Optiwin.App` (WPF + `Wpf.Ui` Fluent UI), and `Optiwin.Core.Tests`.
+- Implemented dual-edition `Win10EditionModule` & `Win11EditionModule` auto-routing via `OsVersionDetector`.
+- Implemented all 8 optimization categories, live PC state scanner, batch apply engine, optional System Restore Point, automatic pre-apply JSON backup & one-click Undo, preset/profile JSON import/export, live search & risk/state filters, collapsible live Console Drawer, and `scripts/publish-portable.ps1`.
