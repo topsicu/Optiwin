@@ -10,6 +10,33 @@ Write-Host "Running Optiwin unit tests..." -ForegroundColor Cyan
 dotnet test "$repoRoot\Optiwin.sln" -c Release
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+$running = Get-Process -Name "Optiwin" -ErrorAction SilentlyContinue
+if ($running) {
+    Write-Host "Closing running Optiwin instance(s)..." -ForegroundColor Yellow
+    foreach ($proc in $running) {
+        try {
+            if ($proc.CloseMainWindow()) {
+                $null = $proc.WaitForExit(2000)
+            }
+            if (-not $proc.HasExited) {
+                Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+                $null = $proc.WaitForExit(2000)
+            }
+        } catch {
+            # Ignore and verify below
+        }
+    }
+
+    if (Get-Process -Name "Optiwin" -ErrorAction SilentlyContinue) {
+        & taskkill.exe /IM Optiwin.exe /F 2>$null | Out-Null
+        Start-Sleep -Milliseconds 500
+    }
+
+    if (Get-Process -Name "Optiwin" -ErrorAction SilentlyContinue) {
+        throw "Optiwin.exe is still running (likely elevated via UAC while this terminal is non-elevated). Please close the Optiwin window manually or run this script from an Administrator terminal."
+    }
+}
+
 Write-Host "Publishing portable single-file Optiwin.exe..." -ForegroundColor Cyan
 $distDir = "$repoRoot\dist"
 if (Test-Path $distDir) {
