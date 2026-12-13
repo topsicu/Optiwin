@@ -1,0 +1,49 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <SolidColorBrush x:Key="WindowCanvasBrush" Color="#FFF0F2F7" />
+    <SolidColorBrush x:Key="WindowFrameBorderBrush" Color="#1F000000" />
+    <SolidColorBrush x:Key="TopBarBrush" Color="#D9F6F7FB" />
+    <SolidColorBrush x:Key="TopBarSeparatorBrush" Color="#14000000" />
+
+    <!-- Subtle atmospheric glow orbs behind content for Liquid Glass refraction -->
+    <RadialGradientBrush x:Key="AmbientOrb1Brush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#2860A5FA" Offset="0.0" />
+        <GradientStop Color="#1060A5FA" Offset="0.45" />
+        <GradientStop Color="#00000000" Offset="1.0" />
+    </RadialGradientBrush>
+
+    <RadialGradientBrush x:Key="AmbientOrb2Brush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#22A78BFA" Offset="0.0" />
+        <GradientStop Color="#0CA78BFA" Offset="0.45" />
+        <GradientStop Color="#00000000" Offset="1.0" />
+    </RadialGradientBrush>
+
+    <!-- Liquid Glass Surface -->
+    <SolidColorBrush x:Key="GlassTintBrush" Color="#B8FFFFFF" />
+
+    <LinearGradientBrush x:Key="GlassSheenBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#99FFFFFF" Offset="0.0" />
+        <GradientStop Color="#33FFFFFF" Offset="0.32" />
+        <GradientStop Color="#00FFFFFF" Offset="0.65" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#EEFFFFFF" Offset="0.0" />
+        <GradientStop Color="#2A000000" Offset="0.48" />
+        <GradientStop Color="#CCFFFFFF" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="GlassActivePillBrush" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="GlassHoverPillBrush" Color="#75FFFFFF" />
+    <SolidColorBrush x:Key="GlassActiveBorderBrush" Color="#26000000" />
+
+    <SolidColorBrush x:Key="GlassCardBrush" Color="#B8FFFFFF" />
+    <SolidColorBrush x:Key="GlassCardBorderBrush" Color="#18000000" />
+    <SolidColorBrush x:Key="GlassCardHoverBorderBrush" Color="#33000000" />
+    <SolidColorBrush x:Key="GlassTextPrimaryBrush" Color="#E6111827" />
+    <SolidColorBrush x:Key="GlassTextSecondaryBrush" Color="#99111827" />
+    <SolidColorBrush x:Key="GlassDividerBrush" Color="#1A000000" />
+    <SolidColorBrush x:Key="ConsoleSurfaceBrush" Color="#F2141820" />
+
+</ResourceDictionary>

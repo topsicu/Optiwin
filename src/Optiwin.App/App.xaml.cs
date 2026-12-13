@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Optiwin.App.Navigation;
+using Optiwin.App.Resources;
 using Optiwin.App.ViewModels;
 using Optiwin.App.Views;
 using Optiwin.Core.Detection;
@@ -39,7 +40,7 @@ public partial class App : Application
             // Apply saved theme before creating the main window
             var settingsStore = _serviceProvider.GetRequiredService<SettingsStore>();
             var settings = settingsStore.Load();
-            ApplicationThemeManager.Apply(settings.IsDarkTheme ? ApplicationTheme.Dark : ApplicationTheme.Light);
+            ThemeManager.ApplyTheme(settings.IsDarkTheme);
 
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             MainWindow = mainWindow;

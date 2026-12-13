@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Optiwin.App.Resources;
 using Optiwin.Core.Models;
 using Optiwin.Core.Storage;
-using Wpf.Ui.Appearance;
 
 namespace Optiwin.App.ViewModels;
 
@@ -37,7 +37,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnIsDarkThemeChanged(bool value)
     {
-        ApplicationThemeManager.Apply(value ? ApplicationTheme.Dark : ApplicationTheme.Light);
+        ThemeManager.ApplyTheme(value);
         Save();
     }
 

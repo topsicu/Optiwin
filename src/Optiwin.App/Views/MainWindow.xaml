@@ -1,198 +1,274 @@
-<ui:FluentWindow x:Class="Optiwin.App.Views.MainWindow"
-                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-                 xmlns:controls="clr-namespace:Optiwin.App.Controls"
-                 Title="Optiwin"
-                 Width="1260"
-                 Height="820"
-                 MinWidth="980"
-                 MinHeight="660"
-                 WindowStartupLocation="CenterScreen"
-                 ExtendsContentIntoTitleBar="True"
-                 WindowBackdropType="Auto">
+<Window x:Class="Optiwin.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:controls="clr-namespace:Optiwin.App.Controls"
+        Title="Optiwin"
+        Width="1260"
+        Height="830"
+        MinWidth="960"
+        MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResize">
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="46"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
 
-        <!-- TitleBar + Compact Header Status Strip -->
-        <Grid Grid.Row="0" Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Border x:Name="WindowOuterBorder"
+            Margin="10"
+            CornerRadius="14"
+            Background="{DynamicResource WindowCanvasBrush}"
+            BorderBrush="{DynamicResource WindowFrameBorderBrush}"
+            BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.45" Color="#000000" />
+        </Border.Effect>
+
+        <Grid x:Name="WindowClippedRoot">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
+                <RowDefinition Height="46" />
+                <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <ui:TitleBar Grid.Row="0" Title="Optiwin" ShowMaximize="True" ShowMinimize="True">
-                <ui:TitleBar.Icon>
-                    <ui:SymbolIcon Symbol="Flash24" />
-                </ui:TitleBar.Icon>
-            </ui:TitleBar>
-
-            <Border Grid.Row="1"
-                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+            <!-- Custom macOS-Style Minimalist Top Bar -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource TopBarBrush}"
+                    BorderBrush="{DynamicResource TopBarSeparatorBrush}"
                     BorderThickness="0,0,0,1"
-                    Padding="18,8,18,10">
-                <Grid>
+                    MouseLeftButtonDown="TopBar_MouseLeftButtonDown">
+                <Grid Margin="16,0">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <!-- Edition Badge -->
-                        <Border Style="{StaticResource HeaderChipStyle}" Margin="0,0,8,0">
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="Desktop24" Margin="0,0,6,0" />
-                                <TextBlock Text="{Binding HeaderEditionBadge}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
+                    <!-- Left: macOS Traffic Lights + Brand + Edition Pill -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel x:Name="TrafficLights"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    WindowChrome.IsHitTestVisibleInChrome="True">
+                            <Button x:Name="BtnClose"
+                                    Style="{StaticResource TrafficLightButtonStyle}"
+                                    Background="#FF5F56"
+                                    Content="×"
+                                    ToolTip="Close"
+                                    Click="Close_Click"
+                                    Margin="0,0,8,0" />
+                            <Button x:Name="BtnMinimize"
+                                    Style="{StaticResource TrafficLightButtonStyle}"
+                                    Background="#FFBD2E"
+                                    Content="−"
+                                    ToolTip="Minimize"
+                                    Click="Minimize_Click"
+                                    Margin="0,0,8,0" />
+                            <Button x:Name="BtnMaximize"
+                                    Style="{StaticResource TrafficLightButtonStyle}"
+                                    Background="#27C93F"
+                                    Content="+"
+                                    ToolTip="Maximize / Restore"
+                                    Click="Maximize_Click" />
+                        </StackPanel>
 
-                        <!-- Admin Badge -->
-                        <Border Style="{StaticResource HeaderChipStyle}" Margin="0,0,8,0">
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="ShieldCheckmark24" Margin="0,0,6,0" />
-                                <TextBlock Text="{Binding HeaderAdminBadge}" FontSize="12" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
+                        <Border Width="1" Height="16"
+                                Background="{DynamicResource GlassDividerBrush}"
+                                Margin="14,0" />
 
-                        <!-- Hardware Snapshot -->
-                        <Border Style="{StaticResource HeaderChipStyle}" Margin="0,0,8,0">
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="Memory16" Margin="0,0,6,0" />
-                                <TextBlock Text="{Binding HeaderHardwareSummary}" FontSize="12" Opacity="0.9" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
-                    </WrapPanel>
+                        <ui:SymbolIcon Symbol="Flash20"
+                                       Foreground="#60A5FA"
+                                       Margin="0,0,6,0" />
+                        <TextBlock Text="Optiwin"
+                                   Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                   FontSize="13.5"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0" />
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border CornerRadius="6"
+                        <Border Style="{StaticResource HeaderChipStyle}"
+                                ToolTip="{Binding HeaderEditionBadge}">
+                            <TextBlock Text="{Binding HeaderShortEdition}"
+                                       Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                       FontSize="11.5"
+                                       FontWeight="Medium" />
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Right: Minimalist Hardware/Admin Indicator + Console + Theme Toggle -->
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Border CornerRadius="10"
                                 Background="#2563EB"
-                                Padding="10,4"
-                                Margin="0,0,10,0"
+                                Padding="9,3"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
                                 Visibility="{Binding PendingChangesCount, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{Binding PendingChangesCount, StringFormat='{}{0} Pending'}"
                                        Foreground="White"
                                        FontWeight="SemiBold"
-                                       FontSize="12" />
+                                       FontSize="11.5" />
                         </Border>
 
-                        <ui:Button Command="{Binding ToggleThemeCommand}"
-                                   Appearance="Secondary"
-                                   Padding="10,5"
-                                   ToolTip="Toggle Light / Dark Theme">
+                        <Border Style="{StaticResource HeaderChipStyle}"
+                                Margin="0,0,8,0"
+                                ToolTip="{Binding HeaderHardwareSummary}">
                             <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="DarkTheme24" Margin="0,0,6,0" />
-                                <TextBlock Text="Theme" FontSize="12" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Symbol="ShieldCheckmark20"
+                                               Foreground="#4ADE80"
+                                               FontSize="14"
+                                               Margin="0,0,5,0"
+                                               ToolTip="{Binding HeaderAdminBadge}" />
+                                <TextBlock Text="{Binding HeaderShortRam}"
+                                           Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                           FontSize="11.5"
+                                           VerticalAlignment="Center" />
                             </StackPanel>
-                        </ui:Button>
+                        </Border>
+
+                        <Button Style="{StaticResource TopBarIconButtonStyle}"
+                                Command="{Binding ToggleConsoleCommand}"
+                                ToolTip="Toggle Live Console Drawer"
+                                Margin="0,0,4,0">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="WindowConsole20" FontSize="15" />
+                                <TextBlock Text="{Binding LogEntries.Count}"
+                                           Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                           FontSize="11"
+                                           VerticalAlignment="Center"
+                                           Margin="5,0,0,0" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource TopBarIconButtonStyle}"
+                                Command="{Binding ToggleThemeCommand}"
+                                ToolTip="Switch Light / Dark Theme">
+                            <ui:SymbolIcon Symbol="DarkTheme20" FontSize="15" />
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>
-        </Grid>
 
-        <!-- Contextual Restart / Explorer Restart Banner -->
-        <Border Grid.Row="1"
-                Background="#1E3A8A"
-                Padding="16,10"
-                Visibility="{Binding ShowRestartBanner, Converter={StaticResource BoolToVis}}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:SymbolIcon Symbol="Info24" Foreground="White" Margin="0,0,10,0" />
-                    <TextBlock Text="{Binding RestartBannerMessage}"
-                               Foreground="White"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center"
-                               TextWrapping="Wrap" />
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <ui:Button Content="Restart Explorer"
-                               Appearance="Primary"
-                               Command="{Binding RestartExplorerCommand}"
-                               Visibility="{Binding CanRestartExplorer, Converter={StaticResource BoolToVis}}"
-                               Margin="0,0,8,0" />
-                    <ui:Button Content="Dismiss"
-                               Appearance="Secondary"
-                               Command="{Binding DismissRestartBannerCommand}" />
-                </StackPanel>
-            </Grid>
-        </Border>
+            <!-- Main Full-Bleed Workspace with Sibling Floating Liquid Glass Menu -->
+            <Grid Grid.Row="1" x:Name="WorkspaceHost">
+                <!-- Layer 0 (BackdropSource): Atmospheric Glow Orbs + Full-Bleed Active Tab View -->
+                <Grid x:Name="BackdropSource" Background="{DynamicResource WindowCanvasBrush}">
+                    <Ellipse Width="540" Height="540"
+                             Fill="{DynamicResource AmbientOrb1Brush}"
+                             HorizontalAlignment="Left"
+                             VerticalAlignment="Top"
+                             Margin="-120,-160,0,0"
+                             IsHitTestVisible="False" />
+                    <Ellipse Width="480" Height="480"
+                             Fill="{DynamicResource AmbientOrb2Brush}"
+                             HorizontalAlignment="Right"
+                             VerticalAlignment="Bottom"
+                             Margin="0,0,-100,-140"
+                             IsHitTestVisible="False" />
 
-        <!-- Main Body: Extensible Left Sidebar + Active Tab Content -->
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="210" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <!-- Sidebar -->
-            <Border Grid.Column="0"
-                    Background="{DynamicResource ControlFillColorSecondaryBrush}"
-                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                    BorderThickness="0,0,1,0"
-                    Padding="10,12">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <!-- Primary Tabs -->
-                    <ItemsControl Grid.Row="0" ItemsSource="{Binding PrimaryTabs}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <ui:Button HorizontalAlignment="Stretch"
-                                           HorizontalContentAlignment="Left"
-                                           Appearance="{Binding IsSelected, Converter={StaticResource SidebarTabAppearance}}"
-                                           Margin="0,0,0,4"
-                                           Padding="12,10"
-                                           Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                           CommandParameter="{Binding}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <ui:SymbolIcon Symbol="{Binding Icon}" Margin="0,0,10,0" />
-                                        <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </ui:Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <!-- Footer Tabs -->
-                    <ItemsControl Grid.Row="1" ItemsSource="{Binding FooterTabs}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <ui:Button HorizontalAlignment="Stretch"
-                                           HorizontalContentAlignment="Left"
-                                           Appearance="{Binding IsSelected, Converter={StaticResource SidebarTabAppearance}}"
-                                           Margin="0,4,0,0"
-                                           Padding="12,10"
-                                           Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                           CommandParameter="{Binding}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <ui:SymbolIcon Symbol="{Binding Icon}" Margin="0,0,10,0" />
-                                        <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </ui:Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <ContentControl Content="{Binding CurrentView}" />
                 </Grid>
-            </Border>
 
-            <!-- Active Tab Page -->
-            <ContentControl Grid.Column="1" Content="{Binding CurrentView}" />
+                <!-- Layer 1: Centered Floating Liquid Glass Navigation Menu -->
+                <controls:LiquidGlassPanel BackdropTarget="{Binding ElementName=BackdropSource}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Top"
+                                           Margin="0,14,0,0"
+                                           GlassCornerRadius="24"
+                                           BlurRadius="24">
+                    <StackPanel Orientation="Horizontal" Margin="8,5">
+                        <ItemsControl ItemsSource="{Binding PrimaryTabs}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource GlassNavPillButtonStyle}"
+                                            Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="15" Margin="0,0,7,0" />
+                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Width="1" Height="18"
+                                Background="{DynamicResource GlassDividerBrush}"
+                                Margin="6,0"
+                                VerticalAlignment="Center" />
+
+                        <ItemsControl ItemsSource="{Binding FooterTabs}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource GlassNavPillButtonStyle}"
+                                            Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="15" Margin="0,0,7,0" />
+                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </controls:LiquidGlassPanel>
+
+                <!-- Layer 2: Floating Restart / Explorer Restart Pill -->
+                <controls:LiquidGlassPanel BackdropTarget="{Binding ElementName=BackdropSource}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Top"
+                                           Margin="0,70,0,0"
+                                           GlassCornerRadius="16"
+                                           BlurRadius="20"
+                                           Visibility="{Binding ShowRestartBanner, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal" Margin="14,8">
+                        <ui:SymbolIcon Symbol="Info20" Foreground="#60A5FA" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding RestartBannerMessage}"
+                                   Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0"
+                                   MaxWidth="520"
+                                   TextWrapping="Wrap" />
+                        <ui:Button Content="Restart Explorer"
+                                   Appearance="Primary"
+                                   Command="{Binding RestartExplorerCommand}"
+                                   Visibility="{Binding CanRestartExplorer, Converter={StaticResource BoolToVis}}"
+                                   Padding="12,5"
+                                   Margin="0,0,6,0" />
+                        <ui:Button Content="Dismiss"
+                                   Appearance="Secondary"
+                                   Command="{Binding DismissRestartBannerCommand}"
+                                   Padding="10,5" />
+                    </StackPanel>
+                </controls:LiquidGlassPanel>
+            </Grid>
+
+            <!-- Collapsible Live Console Drawer (Hidden until toggled from Top Bar) -->
+            <controls:ConsoleDrawer Grid.Row="2"
+                                    Visibility="{Binding IsConsoleExpanded, Converter={StaticResource BoolToVis}}" />
         </Grid>
-
-        <!-- Collapsible Live Console Drawer -->
-        <controls:ConsoleDrawer Grid.Row="3" />
-    </Grid>
-</ui:FluentWindow>
+    </Border>
+</Window>

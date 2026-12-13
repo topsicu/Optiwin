@@ -7,6 +7,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Dark" />
                 <ui:ControlsDictionary />
+                <ResourceDictionary Source="Resources/GlassThemeDark.xaml" />
                 <ResourceDictionary Source="Resources/ThemeStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

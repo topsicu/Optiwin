@@ -66,6 +66,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool _isDarkTheme;
 
     public string HeaderEditionBadge => $"{SystemInfo.EditionDisplayName} • Build {SystemInfo.BuildNumber}";
+    public string HeaderShortEdition =>
+        $"{(SystemInfo.Edition == WindowsEdition.Windows11 ? "Win 11" : "Win 10")} • {SystemInfo.BuildNumber}";
+    public string HeaderShortRam => $"{SystemInfo.AvailableRamGb:F1}/{SystemInfo.TotalRamGb:F1} GB RAM";
     public string HeaderAdminBadge => SystemInfo.IsElevated ? "Administrator" : "Standard User";
     public string HeaderHardwareSummary => $"{ShortenCpu(SystemInfo.CpuName)} • {SystemInfo.AvailableRamGb:F1}/{SystemInfo.TotalRamGb:F1} GB RAM free";
 

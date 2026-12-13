@@ -37,14 +37,14 @@ Optiwin/
 │   │   │                           # ExplorerHelper, OptimizationEngine
 │   │   ├── Models/                 # TweakDefinition, TweakActions, BackupSnapshot, PresetProfile, etc.
 │   │   └── Storage/                # AppDataPaths, AppLogger, SettingsStore, BackupStore, ProfileStore
-│   └── Optiwin.App/                # Native WPF (.NET 8) Fluent UI shell
+│   └── Optiwin.App/                # Native WPF (.NET 8) Liquid Glass UI shell
 │       ├── app.manifest            # UAC requireAdministrator + PerMonitorV2 DPI + Win10/11 GUID
 │       ├── Navigation/             # IAppTab + BuiltInTabs (OptimizeTab, BackupsTab, SettingsTab)
-│       ├── Controls/               # TweakCard, ConsoleDrawer
+│       ├── Controls/               # LiquidGlassPanel (VisualBrush + GPU Blur + Fresnel), TweakCard, ConsoleDrawer
 │       ├── ViewModels/             # MainWindowViewModel, OptimizeViewModel, BackupsViewModel, SettingsViewModel
-│       ├── Views/                  # MainWindow, OptimizeView, BackupsView, SettingsView
+│       ├── Views/                  # MainWindow (custom macOS top bar + floating glass menu), OptimizeView, BackupsView, SettingsView
 │       ├── Converters/             # Risk colors, log severity colors, byte formatting, reversibility text
-│       └── Resources/              # ThemeStyles.xaml (Dark/Light compatible DynamicResources)
+│       └── Resources/              # GlassThemeDark.xaml, GlassThemeLight.xaml, ThemeManager.cs, ThemeStyles.xaml
 └── tests/
     └── Optiwin.Core.Tests/         # xUnit tests (OS detection, dual-edition integrity, backup/profile JSON, cleanup)
 ```
@@ -128,6 +128,11 @@ dotnet test Optiwin.sln -c Release
 ---
 
 ## Changelog
+
+### v1.1.0 — Minimalist Liquid Glass Floating Menu & Custom macOS Top Bar
+- Replaced standard Windows window chrome and heavy side rail with a borderless custom **macOS-style top bar** (`WindowChrome` + `WM_GETMINMAXINFO` taskbar-safe maximize, interactive traffic lights `×` `−` `+`, compact edition & RAM indicators, console drawer toggle, and Light/Dark theme toggle).
+- Built native **`LiquidGlassPanel`** control (`Controls/LiquidGlassPanel.xaml(.cs)`) using live sibling `VisualBrush` refraction/zoom, GPU `BlurEffect`, translucent tint, top caustic sheen, mouse-tracking specular glow, and Fresnel rim border.
+- Moved `IAppTab` navigation into a centered **floating Liquid Glass pill** at the top of the workspace and converted the Optimize action bar into a **floating Liquid Glass capsule** at the bottom, with translucent glass cards across all views and `GlassThemeDark` / `GlassThemeLight` theme switching via `ThemeManager`.
 
 ### v1.0.1 — Startup XAML & Backdrop Hardening
 - Fixed startup `XamlParseException` in `Controls/ConsoleDrawer.xaml` (`Terminal24` -> valid `WindowConsole20` symbol in `WPF-UI 3.0.5`).

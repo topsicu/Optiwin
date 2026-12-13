@@ -4,144 +4,136 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:controls="clr-namespace:Optiwin.App.Controls">
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+        <!-- Layer 0 (OptimizeBackdropSource): Full-bleed scrolling workspace behind floating Liquid Glass bottom bar -->
+        <ScrollViewer x:Name="OptimizeBackdropSource"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="28,78,28,108" MaxWidth="1040">
 
-        <!-- Row 0: Presets & Profile Bar -->
-        <Border Grid.Row="0"
-                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                BorderThickness="0,0,0,1"
-                Padding="18,12">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <!-- Minimalist Presets & Profile Actions -->
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Presets:"
-                               FontWeight="SemiBold"
-                               FontSize="13"
-                               Opacity="0.8"
-                               VerticalAlignment="Center"
-                               Margin="0,0,10,0" />
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Presets"
+                                   Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                   FontWeight="SemiBold"
+                                   FontSize="12.5"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0" />
 
-                    <ItemsControl ItemsSource="{Binding BuiltInPresets}">
+                        <ItemsControl ItemsSource="{Binding BuiltInPresets}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:Button Content="{Binding Name}"
+                                               ToolTip="{Binding Description}"
+                                               Appearance="Secondary"
+                                               Margin="0,0,8,0"
+                                               Padding="12,6"
+                                               Command="{Binding DataContext.ApplyPresetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </WrapPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:Button Content="Import"
+                                   Appearance="Secondary"
+                                   Command="{Binding ImportProfileCommand}"
+                                   Padding="11,6"
+                                   Margin="0,0,6,0" />
+                        <ui:Button Content="Export"
+                                   Appearance="Secondary"
+                                   Command="{Binding ExportProfileCommand}"
+                                   Padding="11,6"
+                                   Margin="0,0,6,0" />
+                        <ui:Button Appearance="Secondary"
+                                   Command="{Binding RescanCommand}"
+                                   IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                                   Padding="11,6"
+                                   ToolTip="Re-read live Windows settings">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="ArrowClockwise20" Margin="0,0,6,0" />
+                                <TextBlock Text="Rescan" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ui:Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Search & Filters -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="145" />
+                        <ColumnDefinition Width="165" />
+                    </Grid.ColumnDefinitions>
+
+                    <ui:TextBox Grid.Column="0"
+                                PlaceholderText="Search tweaks, registry keys, services, or Appx packages..."
+                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                Margin="0,0,10,0" />
+
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{Binding RiskFilterOptions}"
+                              SelectedItem="{Binding SelectedRiskFilter}"
+                              Margin="0,0,10,0" />
+
+                    <ComboBox Grid.Column="2"
+                              ItemsSource="{Binding StateFilterOptions}"
+                              SelectedItem="{Binding SelectedStateFilter}" />
+                </Grid>
+
+                <!-- 8 Category Pills -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled"
+                              Margin="0,0,0,16">
+                    <ItemsControl ItemsSource="{Binding Categories}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <WrapPanel Orientation="Horizontal" />
+                                <StackPanel Orientation="Horizontal" />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <ui:Button Content="{Binding Name}"
-                                           ToolTip="{Binding Description}"
-                                           Appearance="Secondary"
-                                           Margin="0,0,8,0"
-                                           Padding="12,6"
-                                           Command="{Binding DataContext.ApplyPresetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                           CommandParameter="{Binding}" />
+                                <ui:Button Margin="0,0,8,0"
+                                           Padding="13,7"
+                                           Appearance="{Binding IsSelected, Converter={StaticResource CategoryPillAppearance}}"
+                                           Command="{Binding DataContext.SelectCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding TotalCount, StringFormat=' ({0})'}" Opacity="0.72" VerticalAlignment="Center" />
+                                        <Border Background="#2563EB"
+                                                CornerRadius="8"
+                                                Padding="5,1"
+                                                Margin="6,0,0,0"
+                                                Visibility="{Binding PendingCount, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding PendingCount}" Foreground="White" FontSize="10.5" FontWeight="Bold" />
+                                        </Border>
+                                    </StackPanel>
+                                </ui:Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </WrapPanel>
+                </ScrollViewer>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:Button Content="Import JSON"
-                               Appearance="Secondary"
-                               Command="{Binding ImportProfileCommand}"
-                               Margin="0,0,8,0" />
-                    <ui:Button Content="Export JSON"
-                               Appearance="Secondary"
-                               Command="{Binding ExportProfileCommand}"
-                               Margin="0,0,8,0" />
-                    <ui:Button Appearance="Secondary"
-                               Command="{Binding RescanCommand}"
-                               IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
-                               ToolTip="Re-read live Windows settings">
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Symbol="ArrowClockwise24" Margin="0,0,6,0" />
-                            <TextBlock Text="Rescan PC" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </ui:Button>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <!-- Row 1: Search & Filters -->
-        <Grid Grid.Row="1" Margin="18,12,18,8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="150" />
-                <ColumnDefinition Width="165" />
-            </Grid.ColumnDefinitions>
-
-            <ui:TextBox Grid.Column="0"
-                        PlaceholderText="Search tweaks, registry keys, services, or Appx packages..."
-                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                        Margin="0,0,10,0" />
-
-            <ComboBox Grid.Column="1"
-                      ItemsSource="{Binding RiskFilterOptions}"
-                      SelectedItem="{Binding SelectedRiskFilter}"
-                      Margin="0,0,10,0" />
-
-            <ComboBox Grid.Column="2"
-                      ItemsSource="{Binding StateFilterOptions}"
-                      SelectedItem="{Binding SelectedStateFilter}" />
-        </Grid>
-
-        <!-- Row 2: 8 Category Pills -->
-        <ScrollViewer Grid.Row="2"
-                      HorizontalScrollBarVisibility="Auto"
-                      VerticalScrollBarVisibility="Disabled"
-                      Margin="18,2,18,10">
-            <ItemsControl ItemsSource="{Binding Categories}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <ui:Button Margin="0,0,8,0"
-                                   Padding="12,6"
-                                   Appearance="{Binding IsSelected, Converter={StaticResource CategoryPillAppearance}}"
-                                   Command="{Binding DataContext.SelectCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                   CommandParameter="{Binding}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding TotalCount, StringFormat=' ({0})'}" Opacity="0.75" VerticalAlignment="Center" />
-                                <Border Background="#2563EB"
-                                        CornerRadius="8"
-                                        Padding="5,1"
-                                        Margin="6,0,0,0"
-                                        Visibility="{Binding PendingCount, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{Binding PendingCount}" Foreground="White" FontSize="10.5" FontWeight="Bold" />
-                                </Border>
-                            </StackPanel>
-                        </ui:Button>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-
-        <!-- Row 3: Scrollable Tweak Cards + Storage Cleanup Section -->
-        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Padding="18,0,18,14">
-            <StackPanel>
-                <!-- Storage & Cleanup Targets Panel (visible when Storage & Cleanup category is active) -->
+                <!-- Storage & Cleanup Targets Panel -->
                 <Border Visibility="{Binding IsCleanupCategorySelected, Converter={StaticResource BoolToVis}}"
-                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        Background="{DynamicResource GlassCardBrush}"
+                        BorderBrush="{DynamicResource GlassCardBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14"
-                        Margin="0,0,0,12">
+                        CornerRadius="12"
+                        Padding="16"
+                        Margin="0,0,0,14">
                     <StackPanel>
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
@@ -149,9 +141,13 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Junk, Temp, Prefetch &amp; Cache Cleanup" FontSize="15" FontWeight="SemiBold" />
+                                <TextBlock Text="Junk, Temp, Prefetch &amp; Cache Cleanup"
+                                           Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                           FontSize="15"
+                                           FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding TotalReclaimableFormatted, StringFormat='Total detected across all targets: {0}'}"
-                                           FontSize="12.5" Opacity="0.8" />
+                                           Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                           FontSize="12.5" />
                             </StackPanel>
                             <ui:Button Grid.Column="1"
                                        Content="Scan Sizes"
@@ -163,9 +159,9 @@
                         <ItemsControl ItemsSource="{Binding CleanupItems}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                    <Border BorderBrush="{DynamicResource GlassDividerBrush}"
                                             BorderThickness="0,1,0,0"
-                                            Padding="4,8"
+                                            Padding="4,9"
                                             ToolTip="{Binding PathsSummary}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -181,20 +177,32 @@
                                                       Margin="0,0,10,0" />
 
                                             <StackPanel Grid.Column="1" Margin="0,0,12,0">
-                                                <TextBlock Text="{Binding Target.Name}" FontWeight="SemiBold" FontSize="13.5" />
-                                                <TextBlock Text="{Binding Target.Description}" FontSize="12" Opacity="0.78" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Target.Name}"
+                                                           Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="13.5" />
+                                                <TextBlock Text="{Binding Target.Description}"
+                                                           Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                                           FontSize="12"
+                                                           TextWrapping="Wrap" />
                                             </StackPanel>
 
                                             <Border Grid.Column="2"
                                                     Style="{StaticResource BadgeBorderStyle}"
                                                     Background="{Binding Target.RiskLevel, Converter={StaticResource RiskToBrush}}"
                                                     Margin="0,0,12,0">
-                                                <TextBlock Text="{Binding Target.RiskLevel}" Foreground="White" FontSize="11" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Target.RiskLevel}" Foreground="White" FontSize="10.5" FontWeight="SemiBold" />
                                             </Border>
 
                                             <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="85">
-                                                <TextBlock Text="{Binding FormattedSize}" FontWeight="SemiBold" HorizontalAlignment="Right" />
-                                                <TextBlock Text="{Binding FileCount, StringFormat='{}{0} items'}" FontSize="11" Opacity="0.7" HorizontalAlignment="Right" />
+                                                <TextBlock Text="{Binding FormattedSize}"
+                                                           Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                                           FontWeight="SemiBold"
+                                                           HorizontalAlignment="Right" />
+                                                <TextBlock Text="{Binding FileCount, StringFormat='{}{0} items'}"
+                                                           Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                                           FontSize="11"
+                                                           HorizontalAlignment="Right" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -215,61 +223,67 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Row 4: Sticky Bottom Batch Apply Bar -->
-        <Border Grid.Row="4"
-                Background="{DynamicResource ControlFillColorSecondaryBrush}"
-                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                BorderThickness="0,1,0,0"
-                Padding="18,12">
-            <Grid>
+        <!-- Layer 1: Floating Liquid Glass Bottom Action Bar -->
+        <controls:LiquidGlassPanel BackdropTarget="{Binding ElementName=OptimizeBackdropSource}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Bottom"
+                                   Margin="24,0,24,18"
+                                   GlassCornerRadius="22"
+                                   BlurRadius="22">
+            <Grid Margin="18,10">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <ui:Button Appearance="Transparent"
-                                   Padding="4,2"
-                                   Command="{Binding ShowPendingOnlyCommand}"
-                                   ToolTip="Click to view only pending changes">
+                        <Button Style="{StaticResource TopBarIconButtonStyle}"
+                                Padding="6,3"
+                                Command="{Binding ShowPendingOnlyCommand}"
+                                ToolTip="Click to view only pending changes">
                             <TextBlock Text="{Binding PendingSummaryText}"
+                                       Foreground="{DynamicResource GlassTextPrimaryBrush}"
                                        FontWeight="SemiBold"
-                                       FontSize="13.5" />
-                        </ui:Button>
+                                       FontSize="13" />
+                        </Button>
 
-                        <CheckBox Content="Create System Restore Point before applying"
+                        <CheckBox Content="Create Restore Point"
                                   IsChecked="{Binding CreateRestorePoint, Mode=TwoWay}"
-                                  Margin="20,0,0,0"
+                                  Margin="14,0,0,0"
                                   VerticalAlignment="Center" />
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal"
-                                Margin="0,6,0,0"
+                                Margin="6,5,0,0"
                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
                         <ProgressBar Value="{Binding ProgressValue}"
                                      Maximum="{Binding ProgressMax}"
-                                     Width="220"
-                                     Height="6"
+                                     Width="180"
+                                     Height="5"
                                      VerticalAlignment="Center"
                                      Margin="0,0,10,0" />
-                        <TextBlock Text="{Binding BusyMessage}" FontSize="12" Opacity="0.85" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding BusyMessage}"
+                                   Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                   FontSize="11.5"
+                                   VerticalAlignment="Center" />
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:Button Content="Reset Pending"
+                    <ui:Button Content="Reset"
                                Appearance="Secondary"
                                Command="{Binding ResetPendingCommand}"
                                IsEnabled="{Binding HasPendingActions}"
-                               Margin="0,0,10,0" />
+                               Padding="14,7"
+                               Margin="0,0,8,0" />
                     <ui:Button Content="Apply Selected"
                                Appearance="Primary"
                                Command="{Binding ApplySelectedCommand}"
                                IsEnabled="{Binding HasPendingActions}"
-                               Padding="18,8" />
+                               Padding="18,7" />
                 </StackPanel>
             </Grid>
-        </Border>
+        </controls:LiquidGlassPanel>
     </Grid>
 </UserControl>
