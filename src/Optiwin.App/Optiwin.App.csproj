@@ -26,4 +26,8 @@
     <ProjectReference Include="..\Optiwin.Core\Optiwin.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="Shaders\LiquidGlass.ps" />
+  </ItemGroup>
+
 </Project>

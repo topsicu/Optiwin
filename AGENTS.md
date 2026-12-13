@@ -23,6 +23,7 @@ Optiwin/
 ├── Optiwin.sln
 ├── AGENTS.md
 ├── scripts/
+│   ├── compile-shaders.ps1         # Compiles HLSL ps_3_0 pixel shader via d3dcompiler_47.dll
 │   └── publish-portable.ps1        # Runs tests + publishes single-file dist/Optiwin.exe
 ├── src/
 │   ├── Optiwin.Core/               # OS-agnostic engine, models, storage, Win10 & Win11 editions
@@ -40,7 +41,8 @@ Optiwin/
 │   └── Optiwin.App/                # Native WPF (.NET 8) Liquid Glass UI shell
 │       ├── app.manifest            # UAC requireAdministrator + PerMonitorV2 DPI + Win10/11 GUID
 │       ├── Navigation/             # IAppTab + BuiltInTabs (OptimizeTab, BackupsTab, SettingsTab)
-│       ├── Controls/               # LiquidGlassPanel (VisualBrush + GPU Blur + Fresnel), TweakCard, ConsoleDrawer
+│       ├── Controls/               # LiquidGlassPanel + LiquidGlassShaderEffect (ps_3_0), TweakCard, ConsoleDrawer
+│       ├── Shaders/                # LiquidGlass.hlsl + compiled LiquidGlass.ps (embedded resource)
 │       ├── ViewModels/             # MainWindowViewModel, OptimizeViewModel, BackupsViewModel, SettingsViewModel
 │       ├── Views/                  # MainWindow (custom macOS top bar + floating glass menu), OptimizeView, BackupsView, SettingsView
 │       ├── Converters/             # Risk colors, log severity colors, byte formatting, reversibility text
@@ -128,6 +130,11 @@ dotnet test Optiwin.sln -c Release
 ---
 
 ## Changelog
+
+### v1.1.1 — iPhone iOS 26 GPU HLSL Liquid Glass Shader & Smoked Dark Tuning
+- Replaced the bright XAML glass overlays in `LiquidGlassPanel` with a real GPU-compiled **HLSL `ps_3_0` Pixel Shader** (`Shaders/LiquidGlass.hlsl` -> `LiquidGlass.ps` via `scripts/compile-shaders.ps1` + `d3dcompiler_47.dll`, exposed by `Controls/LiquidGlassShaderEffect.cs`).
+- Shader implements signed-distance-field (`sdRoundedBox`) anti-aliased pill geometry, curved-perimeter optical lens refraction, subtle chromatic RGB edge dispersion, inner bezel depth shadow, razor-thin directional Fresnel catch-light, and cursor-tracking specular sheen.
+- Tuned `GlassThemeDark.xaml` and shader dark-mode tint to sleek smoked obsidian glass (eliminating overly bright/milky glare) and added `ThemeManager.ThemeChanged` so live `LiquidGlassPanel` instances sync Light/Dark mode immediately.
 
 ### v1.1.0 — Minimalist Liquid Glass Floating Menu & Custom macOS Top Bar
 - Replaced standard Windows window chrome and heavy side rail with a borderless custom **macOS-style top bar** (`WindowChrome` + `WM_GETMINMAXINFO` taskbar-safe maximize, interactive traffic lights `×` `−` `+`, compact edition & RAM indicators, console drawer toggle, and Light/Dark theme toggle).

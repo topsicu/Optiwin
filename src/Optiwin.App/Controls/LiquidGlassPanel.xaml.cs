@@ -4,14 +4,13 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using Optiwin.App.Resources;
 
 namespace Optiwin.App.Controls;
 
 [ContentProperty(nameof(GlassContent))]
 public partial class LiquidGlassPanel : UserControl
 {
-    private const double Overscan = 24.0;
-
     public static readonly DependencyProperty BackdropTargetProperty =
         DependencyProperty.Register(
             nameof(BackdropTarget),
@@ -31,7 +30,7 @@ public partial class LiquidGlassPanel : UserControl
             nameof(BlurRadius),
             typeof(double),
             typeof(LiquidGlassPanel),
-            new PropertyMetadata(24.0, OnBlurRadiusChanged));
+            new PropertyMetadata(24.0));
 
     public static readonly DependencyProperty GlassContentProperty =
         DependencyProperty.Register(
@@ -67,7 +66,8 @@ public partial class LiquidGlassPanel : UserControl
     public LiquidGlassPanel()
     {
         InitializeComponent();
-        Loaded += (_, _) => UpdateGlassGeometryAndBackdrop();
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
         SizeChanged += (_, _) => UpdateGlassGeometryAndBackdrop();
         LayoutUpdated += OnPanelLayoutUpdated;
         MouseMove += OnPanelMouseMove;
@@ -75,19 +75,28 @@ public partial class LiquidGlassPanel : UserControl
         MouseLeave += OnPanelMouseLeave;
     }
 
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        ThemeManager.ThemeChanged += OnThemeChanged;
+        GlassShader.IsDarkMode = ThemeManager.IsDarkTheme ? 1.0 : 0.0;
+        UpdateGlassGeometryAndBackdrop();
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        ThemeManager.ThemeChanged -= OnThemeChanged;
+    }
+
+    private void OnThemeChanged(bool isDark)
+    {
+        GlassShader.IsDarkMode = isDark ? 1.0 : 0.0;
+    }
+
     private static void OnVisualLayoutPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is LiquidGlassPanel panel)
         {
             panel.UpdateGlassGeometryAndBackdrop();
-        }
-    }
-
-    private static void OnBlurRadiusChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        if (d is LiquidGlassPanel panel && e.NewValue is double radius)
-        {
-            panel.BackdropBlur.Radius = Math.Max(0, radius);
         }
     }
 
@@ -105,6 +114,8 @@ public partial class LiquidGlassPanel : UserControl
         {
             var r = Math.Min(GlassCornerRadius.TopLeft, Math.Min(ActualWidth, ActualHeight) / 2.0);
             ClippedSurface.Clip = new RectangleGeometry(new Rect(0, 0, ActualWidth, ActualHeight), r, r);
+            GlassShader.Size = new Point(ActualWidth, ActualHeight);
+            GlassShader.CornerRadius = r;
         }
 
         UpdateBackdropViewbox();
@@ -127,18 +138,7 @@ public partial class LiquidGlassPanel : UserControl
             var transform = TransformToVisual(BackdropTarget);
             var topLeft = transform.Transform(new Point(0, 0));
 
-            // Slight 2% convex lens magnification around the sampled area
-            var rawW = ActualWidth + Overscan * 2;
-            var rawH = ActualHeight + Overscan * 2;
-            var zoomInsetW = rawW * 0.015;
-            var zoomInsetH = rawH * 0.015;
-
-            var rect = new Rect(
-                topLeft.X - Overscan + zoomInsetW,
-                topLeft.Y - Overscan + zoomInsetH,
-                Math.Max(1, rawW - zoomInsetW * 2),
-                Math.Max(1, rawH - zoomInsetH * 2));
-
+            var rect = new Rect(topLeft.X, topLeft.Y, ActualWidth, ActualHeight);
             if (BackdropBrush.Viewbox != rect)
             {
                 BackdropBrush.Viewbox = rect;
@@ -152,14 +152,14 @@ public partial class LiquidGlassPanel : UserControl
 
     private void OnPanelMouseEnter(object sender, MouseEventArgs e)
     {
-        var fadeIn = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(180));
-        SpecularOverlay.BeginAnimation(OpacityProperty, fadeIn);
+        var anim = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(180));
+        GlassShader.BeginAnimation(LiquidGlassShaderEffect.HoverAmountProperty, anim);
     }
 
     private void OnPanelMouseLeave(object sender, MouseEventArgs e)
     {
-        var fadeOut = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(260));
-        SpecularOverlay.BeginAnimation(OpacityProperty, fadeOut);
+        var anim = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(260));
+        GlassShader.BeginAnimation(LiquidGlassShaderEffect.HoverAmountProperty, anim);
     }
 
     private void OnPanelMouseMove(object sender, MouseEventArgs e)
@@ -167,11 +167,8 @@ public partial class LiquidGlassPanel : UserControl
         if (ActualWidth <= 0 || ActualHeight <= 0) return;
 
         var pos = e.GetPosition(this);
-        var rel = new Point(
+        GlassShader.MousePos = new Point(
             Math.Clamp(pos.X / ActualWidth, 0.0, 1.0),
             Math.Clamp(pos.Y / ActualHeight, 0.0, 1.0));
-
-        SpecularBrush.Center = rel;
-        SpecularBrush.GradientOrigin = rel;
     }
 }
