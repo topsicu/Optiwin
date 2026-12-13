@@ -53,7 +53,7 @@ public partial class LiquidGlassPanel : UserControl
             nameof(BlurAmount),
             typeof(double),
             typeof(LiquidGlassPanel),
-            new PropertyMetadata(0.22, OnShaderParameterChanged));
+            new PropertyMetadata(0.42, OnShaderParameterChanged));
 
     public static readonly DependencyProperty FresnelProperty =
         DependencyProperty.Register(
@@ -231,8 +231,8 @@ public partial class LiquidGlassPanel : UserControl
         GlassShader.GeometryParams = new Point4D(r, ZRadius, ShadowPad, BevelMode);
         GlassShader.OpticsParams = new Point4D(Refraction, ChromAberration, BlurAmount, Fresnel);
 
-        // Dark mode uses ybouane/liquidglass dark-glass brightness (-0.28) so glass stays deep & smoked, never bright
-        var brightness = isDark ? -0.28 : 0.04;
+        // Dark mode uses ybouane/liquidglass dark-glass brightness (-0.30) so glass stays deep & smoked, never bright
+        var brightness = isDark ? -0.30 : 0.04;
         var specular = isDark ? 0.04 : 0.02;
         var tint = isDark ? 0.08 : 0.12;
         GlassShader.LightingParams = new Point4D(EdgeHighlight, specular, brightness, tint);

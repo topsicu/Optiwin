@@ -149,13 +149,17 @@ float4 main(float2 uv : TEXCOORD) : COLOR
     float3 col = sharp;
     if (u_blur > 0.005)
     {
-        float3 blurCol = sampleBlur8(baseUv, pxToUV, u_blur * 10.0, caD);
-        float edgeMix = saturate(u_blur * 1.15) * (1.0 - edge * 0.15);
+        float3 blurCol = sampleBlur8(baseUv, pxToUV, u_blur * 13.5, caD);
+        float edgeMix = saturate(u_blur * 1.45) * (1.0 - edge * 0.20);
         col = lerp(sharp, blurCol, edgeMix);
     }
 
     // Brightness
     col *= 1.0 + u_brightness;
+
+    // Subtle smoked-frost body blend so text over dense cards stays clean without brightening
+    float3 glassBody = (isDarkMode > 0.5) ? float3(0.05, 0.06, 0.085) : float3(0.95, 0.96, 0.98);
+    col = lerp(col, glassBody, (isDarkMode > 0.5) ? 0.16 : 0.12);
 
     // Saturation
     float lum = dot(col, float3(0.299, 0.587, 0.114));
