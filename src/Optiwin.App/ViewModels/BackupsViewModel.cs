@@ -7,6 +7,23 @@ using Optiwin.Core.Storage;
 
 namespace Optiwin.App.ViewModels;
 
+public sealed partial class BackupEntryViewModel : ObservableObject
+{
+    public BackupEntry Entry { get; }
+    public string Summary => Entry.Summary;
+
+    [ObservableProperty]
+    private bool _isRestored;
+
+    [ObservableProperty]
+    private bool _isRestoring;
+
+    public BackupEntryViewModel(BackupEntry entry)
+    {
+        Entry = entry;
+    }
+}
+
 public sealed class BackupSnapshotViewModel
 {
     public BackupSnapshot Model { get; }
@@ -17,11 +34,12 @@ public sealed class BackupSnapshotViewModel
         ? string.Join(", ", Model.AppliedTweakNames)
         : "Manual snapshot";
     public int EntryCount => Model.Entries.Count;
-    public IReadOnlyList<string> EntrySummaries => Model.Entries.Select(e => e.Summary).ToList();
+    public IReadOnlyList<BackupEntryViewModel> Entries { get; }
 
     public BackupSnapshotViewModel(BackupSnapshot model)
     {
         Model = model;
+        Entries = model.Entries.Select(e => new BackupEntryViewModel(e)).ToList();
     }
 }
 
@@ -74,10 +92,34 @@ public sealed partial class BackupsViewModel : ObservableObject
         try
         {
             await _engine.RestoreSnapshotAsync(item.Model);
+            foreach (var entryVm in item.Entries)
+            {
+                entryVm.IsRestored = true;
+            }
             await _onRestoredAsync();
         }
         finally
         {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RestoreSingleEntryAsync(BackupEntryViewModel? entryVm)
+    {
+        if (entryVm is null || IsBusy || entryVm.IsRestoring) return;
+        IsBusy = true;
+        entryVm.IsRestoring = true;
+
+        try
+        {
+            await _engine.RestoreEntryAsync(entryVm.Entry);
+            entryVm.IsRestored = true;
+            await _onRestoredAsync();
+        }
+        finally
+        {
+            entryVm.IsRestoring = false;
             IsBusy = false;
         }
     }

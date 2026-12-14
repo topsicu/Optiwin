@@ -3,14 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="28,78,28,28" MaxWidth="780" HorizontalAlignment="Center">
-            <TextBlock Text="Settings &amp; Environment"
+        <StackPanel Margin="28,78,28,36" MaxWidth="780" HorizontalAlignment="Center">
+            <TextBlock Text="Settings &amp; Personalization"
                        Foreground="{DynamicResource GlassTextPrimaryBrush}"
                        FontSize="20"
                        FontWeight="SemiBold"
                        Margin="0,0,0,16" />
 
-            <!-- Appearance -->
+            <!-- Theme -->
             <Border Background="{DynamicResource GlassCardBrush}"
                     BorderBrush="{DynamicResource GlassCardBorderBrush}"
                     BorderThickness="1"
@@ -33,6 +33,195 @@
                     </StackPanel>
                     <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding IsDarkTheme, Mode=TwoWay}" VerticalAlignment="Center" />
                 </Grid>
+            </Border>
+
+            <!-- Custom Accent Color -->
+            <Border Background="{DynamicResource GlassCardBrush}"
+                    BorderBrush="{DynamicResource GlassCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="16"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <ui:SymbolIcon Symbol="Color20" Foreground="{DynamicResource AccentPrimaryBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Accent Color"
+                                   Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                   FontSize="14.5"
+                                   FontWeight="SemiBold" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding AccentChoices}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Cursor="Hand"
+                                        Margin="0,0,8,6"
+                                        Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="SwatchPill"
+                                                    Background="{DynamicResource GlassHoverPillBrush}"
+                                                    BorderBrush="{DynamicResource GlassCardBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="16"
+                                                    Padding="10,6">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse Width="12" Height="12"
+                                                             Fill="{Binding SwatchBrush}"
+                                                             Margin="0,0,7,0" />
+                                                    <TextBlock Text="{Binding DisplayName}"
+                                                               Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                                               FontSize="12"
+                                                               FontWeight="SemiBold"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter TargetName="SwatchPill" Property="Background" Value="{DynamicResource GlassActivePillBrush}" />
+                                                    <Setter TargetName="SwatchPill" Property="BorderBrush" Value="{DynamicResource AccentPrimaryBrush}" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Liquid Glass Appearance & Live Sliders -->
+            <Border Background="{DynamicResource GlassCardBrush}"
+                    BorderBrush="{DynamicResource GlassCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="16"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Options20" Foreground="{DynamicResource AccentPrimaryBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="Liquid Glass Material"
+                                           Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                           FontSize="14.5"
+                                           FontWeight="SemiBold" />
+                            </StackPanel>
+                            <TextBlock Text="Adjust optical blur, lens refraction, smoked darkness, and edge dispersion live."
+                                       Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                       FontSize="12"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+
+                        <ui:Button Grid.Column="1"
+                                   Appearance="Secondary"
+                                   Command="{Binding ResetAppearanceDefaultsCommand}"
+                                   Padding="10,5"
+                                   VerticalAlignment="Top">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="ArrowReset20" Margin="0,0,6,0" />
+                                <TextBlock Text="Reset" FontSize="12" />
+                            </StackPanel>
+                        </ui:Button>
+                    </Grid>
+
+                    <!-- Glass Presets -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <ui:Button Content="Clear"
+                                   Appearance="{Binding IsClearPreset, Converter={StaticResource CategoryPillAppearance}}"
+                                   Command="{Binding ApplyGlassPresetCommand}"
+                                   CommandParameter="Clear"
+                                   Padding="14,6"
+                                   Margin="0,0,8,0" />
+                        <ui:Button Content="Frosted"
+                                   Appearance="{Binding IsFrostedPreset, Converter={StaticResource CategoryPillAppearance}}"
+                                   Command="{Binding ApplyGlassPresetCommand}"
+                                   CommandParameter="Frosted"
+                                   Padding="14,6"
+                                   Margin="0,0,8,0" />
+                        <ui:Button Content="Smoked"
+                                   Appearance="{Binding IsSmokedPreset, Converter={StaticResource CategoryPillAppearance}}"
+                                   Command="{Binding ApplyGlassPresetCommand}"
+                                   CommandParameter="Smoked"
+                                   Padding="14,6"
+                                   Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding SelectedGlassPreset, StringFormat='Active: {0}'}"
+                                   Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Blur -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="155" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="48" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Blur Amount" Foreground="{DynamicResource GlassTextPrimaryBrush}" FontSize="12.5" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" Minimum="0" Maximum="1" SmallChange="0.02" LargeChange="0.05"
+                                Value="{Binding GlassBlurAmount, Mode=TwoWay}" Margin="8,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding GlassBlurAmount, StringFormat='{}{0:F2}'}"
+                                   Foreground="{DynamicResource GlassTextSecondaryBrush}" FontFamily="Consolas" FontSize="12"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Refraction -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="155" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="48" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Lens Refraction" Foreground="{DynamicResource GlassTextPrimaryBrush}" FontSize="12.5" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" Minimum="0" Maximum="1.4" SmallChange="0.02" LargeChange="0.1"
+                                Value="{Binding GlassRefraction, Mode=TwoWay}" Margin="8,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding GlassRefraction, StringFormat='{}{0:F2}'}"
+                                   Foreground="{DynamicResource GlassTextSecondaryBrush}" FontFamily="Consolas" FontSize="12"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Smoked Darkness -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="155" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="48" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Smoked Darkness" Foreground="{DynamicResource GlassTextPrimaryBrush}" FontSize="12.5" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" Minimum="0" Maximum="0.55" SmallChange="0.02" LargeChange="0.05"
+                                Value="{Binding GlassDarkness, Mode=TwoWay}" Margin="8,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding GlassDarkness, StringFormat='{}{0:F2}'}"
+                                   Foreground="{DynamicResource GlassTextSecondaryBrush}" FontFamily="Consolas" FontSize="12"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Chromatic Aberration -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="155" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="48" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Edge Dispersion" Foreground="{DynamicResource GlassTextPrimaryBrush}" FontSize="12.5" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" Minimum="0" Maximum="0.20" SmallChange="0.005" LargeChange="0.02"
+                                Value="{Binding GlassChromAberration, Mode=TwoWay}" Margin="8,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding GlassChromAberration, StringFormat='{}{0:F3}'}"
+                                   Foreground="{DynamicResource GlassTextSecondaryBrush}" FontFamily="Consolas" FontSize="12"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
             </Border>
 
             <!-- Restore Point Default -->

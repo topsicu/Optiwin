@@ -180,15 +180,19 @@ public partial class LiquidGlassPanel : UserControl
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         ThemeManager.ThemeChanged += OnThemeChanged;
+        ThemeManager.AppearanceChanged += OnAppearanceChanged;
         UpdateShaderAndBackdrop();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         ThemeManager.ThemeChanged -= OnThemeChanged;
+        ThemeManager.AppearanceChanged -= OnAppearanceChanged;
     }
 
     private void OnThemeChanged(bool isDark) => UpdateShaderUniforms();
+
+    private void OnAppearanceChanged() => UpdateShaderUniforms();
 
     private static void OnVisualLayoutPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -226,13 +230,14 @@ public partial class LiquidGlassPanel : UserControl
         var h = Math.Max(ActualHeight, 2.0);
         var r = Math.Min(GlassCornerRadius.TopLeft, Math.Min(w, h) * 0.5);
         var isDark = ThemeManager.IsDarkTheme;
+        var glass = ThemeManager.CurrentGlassSettings;
 
         GlassShader.Size = new Point(w, h);
         GlassShader.GeometryParams = new Point4D(r, ZRadius, ShadowPad, BevelMode);
-        GlassShader.OpticsParams = new Point4D(Refraction, ChromAberration, BlurAmount, Fresnel);
+        GlassShader.OpticsParams = new Point4D(glass.Refraction, glass.ChromAberration, glass.BlurAmount, Fresnel);
 
-        // Dark mode uses ybouane/liquidglass dark-glass brightness (-0.30) so glass stays deep & smoked, never bright
-        var brightness = isDark ? -0.30 : 0.04;
+        // Dark mode keeps deep smoked darkness driven by user setting; Light mode keeps bright crystal clarity
+        var brightness = isDark ? -glass.Darkness : 0.04;
         var specular = isDark ? 0.04 : 0.02;
         var tint = isDark ? 0.08 : 0.12;
         GlassShader.LightingParams = new Point4D(EdgeHighlight, specular, brightness, tint);

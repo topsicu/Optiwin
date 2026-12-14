@@ -45,5 +45,7 @@
     <SolidColorBrush x:Key="GlassTextSecondaryBrush" Color="#9EFFFFFF" />
     <SolidColorBrush x:Key="GlassDividerBrush" Color="#1AFFFFFF" />
     <SolidColorBrush x:Key="ConsoleSurfaceBrush" Color="#F20B0D14" />
+    <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#FF3B82F6" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#333B82F6" />
 
 </ResourceDictionary>

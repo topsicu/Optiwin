@@ -18,7 +18,7 @@ public sealed class OptimizeTab : IAppTab
 public sealed class BackupsTab : IAppTab
 {
     public string Id => "backups";
-    public string Title => "Backups & Undo";
+    public string Title => "Backups";
     public SymbolRegular Icon => SymbolRegular.History24;
     public int Order => 1;
     public TabPlacement Placement => TabPlacement.Primary;

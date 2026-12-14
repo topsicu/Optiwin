@@ -1,8 +1,12 @@
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using Optiwin.App.ViewModels;
 
 namespace Optiwin.App.Views;
@@ -11,6 +15,8 @@ public partial class MainWindow : Window
 {
     private const int WmGetMinMaxInfo = 0x0024;
     private const uint MonitorDefaultToNearest = 0x00000002;
+
+    private bool _hasInitializedIndicator;
 
     public MainWindowViewModel ViewModel { get; }
 
@@ -23,7 +29,111 @@ public partial class MainWindow : Window
         SourceInitialized += OnSourceInitialized;
         StateChanged += OnWindowStateChanged;
         SizeChanged += (_, _) => UpdateOuterClip();
-        Loaded += (_, _) => UpdateOuterClip();
+        Loaded += (_, _) =>
+        {
+            UpdateOuterClip();
+            ScheduleNavIndicatorUpdate(animate: false);
+        };
+        NavItemsHost.SizeChanged += (_, _) => ScheduleNavIndicatorUpdate(animate: false);
+        viewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.SelectedTab))
+        {
+            ScheduleNavIndicatorUpdate(animate: _hasInitializedIndicator);
+        }
+        else if (e.PropertyName == nameof(MainWindowViewModel.CurrentView))
+        {
+            PlayPageTransition();
+        }
+    }
+
+    private void PlayPageTransition()
+    {
+        var fade = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(175))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        var slide = new DoubleAnimation(8.0, 0.0, TimeSpan.FromMilliseconds(175))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+
+        MainContentPresenter.BeginAnimation(OpacityProperty, fade);
+        MainContentTransform.BeginAnimation(TranslateTransform.YProperty, slide);
+    }
+
+    private void ScheduleNavIndicatorUpdate(bool animate)
+    {
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => UpdateNavIndicator(animate));
+    }
+
+    private void UpdateNavIndicator(bool animate)
+    {
+        var selected = ViewModel.SelectedTab;
+        if (selected is null || !IsLoaded)
+        {
+            return;
+        }
+
+        var targetButton = FindButtonForTab(NavItemsHost, selected);
+        if (targetButton is null || targetButton.ActualWidth <= 0 || targetButton.ActualHeight <= 0)
+        {
+            return;
+        }
+
+        var topLeft = targetButton.TransformToVisual(NavItemsHost).Transform(new Point(0, 0));
+        var targetX = topLeft.X;
+        var targetW = targetButton.ActualWidth;
+        var targetH = targetButton.ActualHeight;
+        var targetY = topLeft.Y;
+
+        Canvas.SetTop(ActiveNavIndicator, targetY);
+        ActiveNavIndicator.Height = targetH;
+
+        if (!animate || ActiveNavIndicator.Opacity < 0.1)
+        {
+            ActiveNavIndicator.BeginAnimation(Canvas.LeftProperty, null);
+            ActiveNavIndicator.BeginAnimation(WidthProperty, null);
+            Canvas.SetLeft(ActiveNavIndicator, targetX);
+            ActiveNavIndicator.Width = targetW;
+            ActiveNavIndicator.Opacity = 1.0;
+            _hasInitializedIndicator = true;
+            return;
+        }
+
+        var spring = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.22 };
+        var duration = TimeSpan.FromMilliseconds(280);
+
+        var leftAnim = new DoubleAnimation(targetX, duration) { EasingFunction = spring };
+        var widthAnim = new DoubleAnimation(targetW, duration) { EasingFunction = spring };
+
+        ActiveNavIndicator.BeginAnimation(Canvas.LeftProperty, leftAnim);
+        ActiveNavIndicator.BeginAnimation(WidthProperty, widthAnim);
+        ActiveNavIndicator.Opacity = 1.0;
+    }
+
+    private static Button? FindButtonForTab(DependencyObject parent, SidebarTabItem targetTab)
+    {
+        var count = VisualTreeHelper.GetChildrenCount(parent);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is Button btn && ReferenceEquals(btn.CommandParameter, targetTab))
+            {
+                return btn;
+            }
+
+            var nested = FindButtonForTab(child, targetTab);
+            if (nested is not null)
+            {
+                return nested;
+            }
+        }
+
+        return null;
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e)

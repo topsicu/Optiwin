@@ -37,10 +37,10 @@ public partial class App : Application
             ConfigureServices(services, e.Args);
             _serviceProvider = services.BuildServiceProvider();
 
-            // Apply saved theme before creating the main window
+            // Apply saved theme, accent, and Liquid Glass settings before creating the main window
             var settingsStore = _serviceProvider.GetRequiredService<SettingsStore>();
             var settings = settingsStore.Load();
-            ThemeManager.ApplyTheme(settings.IsDarkTheme);
+            ThemeManager.ApplyAll(settings);
 
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             MainWindow = mainWindow;

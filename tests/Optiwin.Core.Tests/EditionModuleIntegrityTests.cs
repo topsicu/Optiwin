@@ -74,5 +74,20 @@ public class EditionModuleIntegrityTests
         Assert.Contains("ui-win11-classic-context", win11Ids);
         Assert.DoesNotContain("ui-win11-classic-context", win10Ids);
         Assert.DoesNotContain("priv-win11-recall", win10Ids);
+
+        string[] sharedGamingIds =
+        [
+            "perf-disable-mpo",
+            "perf-usb-selective-suspend",
+            "perf-disable-fast-startup",
+            "perf-mmcss-gaming",
+            "perf-audio-low-latency"
+        ];
+
+        foreach (var id in sharedGamingIds)
+        {
+            Assert.Contains(id, win10Ids);
+            Assert.Contains(id, win11Ids);
+        }
     }
 }

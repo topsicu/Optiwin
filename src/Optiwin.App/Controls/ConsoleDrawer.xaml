@@ -19,7 +19,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:SymbolIcon Symbol="WindowConsole20" Foreground="#60A5FA" Margin="0,0,8,0" />
+                    <ui:SymbolIcon Symbol="WindowConsole20" Foreground="{DynamicResource AccentPrimaryBrush}" Margin="0,0,8,0" />
                     <TextBlock Text="Live Console &amp; Execution Log"
                                Foreground="White"
                                FontWeight="SemiBold"

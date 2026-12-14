@@ -4,8 +4,9 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:controls="clr-namespace:Optiwin.App.Controls"
         Title="Optiwin"
-        Width="1260"
-        Height="830"
+        Icon="pack://application:,,,/Optiwin;component/Assets/Optiwin.ico"
+        Width="1280"
+        Height="840"
         MinWidth="960"
         MinHeight="660"
         WindowStartupLocation="CenterScreen"
@@ -52,7 +53,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Left: macOS Traffic Lights + Brand + Edition Pill -->
+                    <!-- Left: macOS Traffic Lights + Custom .ico + Title + Edition Pill -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                         <StackPanel x:Name="TrafficLights"
                                     Orientation="Horizontal"
@@ -84,9 +85,10 @@
                                 Background="{DynamicResource GlassDividerBrush}"
                                 Margin="14,0" />
 
-                        <ui:SymbolIcon Symbol="Flash20"
-                                       Foreground="#60A5FA"
-                                       Margin="0,0,6,0" />
+                        <Image Source="pack://application:,,,/Optiwin;component/Assets/Optiwin.ico"
+                               Width="18" Height="18"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Margin="0,0,7,0" />
                         <TextBlock Text="Optiwin"
                                    Foreground="{DynamicResource GlassTextPrimaryBrush}"
                                    FontSize="13.5"
@@ -109,7 +111,7 @@
                                 VerticalAlignment="Center"
                                 WindowChrome.IsHitTestVisibleInChrome="True">
                         <Border CornerRadius="10"
-                                Background="#2563EB"
+                                Background="{DynamicResource AccentPrimaryBrush}"
                                 Padding="9,3"
                                 Margin="0,0,8,0"
                                 VerticalAlignment="Center"
@@ -176,63 +178,81 @@
                              Margin="0,0,-100,-140"
                              IsHitTestVisible="False" />
 
-                    <ContentControl Content="{Binding CurrentView}" />
+                    <ContentControl x:Name="MainContentPresenter"
+                                    Content="{Binding CurrentView}"
+                                    RenderTransformOrigin="0.5,0.5">
+                        <ContentControl.RenderTransform>
+                            <TranslateTransform x:Name="MainContentTransform" Y="0" />
+                        </ContentControl.RenderTransform>
+                    </ContentControl>
                 </Grid>
 
-                <!-- Layer 1: Centered Floating Liquid Glass Navigation Menu -->
-                <controls:LiquidGlassPanel BackdropTarget="{Binding ElementName=BackdropSource}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Top"
-                                           Margin="0,14,0,0"
-                                           GlassCornerRadius="24"
-                                           BlurRadius="24">
-                    <StackPanel Orientation="Horizontal" Margin="8,5">
-                        <ItemsControl ItemsSource="{Binding PrimaryTabs}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Style="{StaticResource GlassNavPillButtonStyle}"
-                                            Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="15" Margin="0,0,7,0" />
-                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                <!-- Layer 1: Centered Floating Liquid Glass Navigation Menu with Sliding Spring Pill -->
+                <Grid HorizontalAlignment="Center"
+                      VerticalAlignment="Top"
+                      Margin="0,14,0,0">
+                    <controls:LiquidGlassPanel BackdropTarget="{Binding ElementName=BackdropSource}"
+                                               GlassCornerRadius="24" />
 
-                        <Border Width="1" Height="18"
-                                Background="{DynamicResource GlassDividerBrush}"
-                                Margin="6,0"
-                                VerticalAlignment="Center" />
+                    <Grid x:Name="NavItemsHost" Margin="8,5">
+                        <!-- Sliding active capsule -->
+                        <Canvas x:Name="NavIndicatorCanvas" IsHitTestVisible="False">
+                            <Border x:Name="ActiveNavIndicator"
+                                    CornerRadius="18"
+                                    Background="{DynamicResource GlassActivePillBrush}"
+                                    BorderBrush="{DynamicResource GlassActiveBorderBrush}"
+                                    BorderThickness="1"
+                                    Opacity="0" />
+                        </Canvas>
 
-                        <ItemsControl ItemsSource="{Binding FooterTabs}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Style="{StaticResource GlassNavPillButtonStyle}"
-                                            Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="15" Margin="0,0,7,0" />
-                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </controls:LiquidGlassPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <ItemsControl ItemsSource="{Binding PrimaryTabs}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource GlassNavPillButtonStyle}"
+                                                Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="15" Margin="0,0,7,0" />
+                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border Width="1" Height="18"
+                                    Background="{DynamicResource GlassDividerBrush}"
+                                    Margin="6,0"
+                                    VerticalAlignment="Center" />
+
+                            <ItemsControl ItemsSource="{Binding FooterTabs}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource GlassNavPillButtonStyle}"
+                                                Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="15" Margin="0,0,7,0" />
+                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
 
                 <!-- Layer 2: Floating Restart / Explorer Restart Pill -->
                 <controls:LiquidGlassPanel BackdropTarget="{Binding ElementName=BackdropSource}"
@@ -240,10 +260,9 @@
                                            VerticalAlignment="Top"
                                            Margin="0,70,0,0"
                                            GlassCornerRadius="16"
-                                           BlurRadius="20"
                                            Visibility="{Binding ShowRestartBanner, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal" Margin="14,8">
-                        <ui:SymbolIcon Symbol="Info20" Foreground="#60A5FA" Margin="0,0,8,0" />
+                        <ui:SymbolIcon Symbol="Info20" Foreground="{DynamicResource AccentPrimaryBrush}" Margin="0,0,8,0" />
                         <TextBlock Text="{Binding RestartBannerMessage}"
                                    Foreground="{DynamicResource GlassTextPrimaryBrush}"
                                    FontSize="12.5"

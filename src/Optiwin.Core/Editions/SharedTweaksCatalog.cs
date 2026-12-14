@@ -585,6 +585,82 @@ public static class SharedTweaksCatalog
                 new RegistryAction(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Power\PowerThrottling", "PowerThrottlingOff", 1, RegistryValueKind.DWord, DeleteOnDisable: true)
             ]
         },
+        new()
+        {
+            Id = "perf-disable-mpo",
+            Name = "Disable Multi-Plane Overlay (MPO)",
+            Description = "Fixes DWM frame-pacing stutter, black flickers, and alt-tab lag in windowed/borderless games on NVIDIA/AMD GPUs (requires reboot).",
+            Category = TweakCategory.Performance,
+            RiskLevel = RiskLevel.Moderate,
+            Reversibility = Reversibility.FullBackup,
+            RestartRequirement = RestartRequirement.SystemReboot,
+            TechnicalDetails = "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm\\OverlayTestMode = 5 (DWORD)",
+            Actions =
+            [
+                new RegistryAction(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode", 5, RegistryValueKind.DWord, DeleteOnDisable: true)
+            ]
+        },
+        new()
+        {
+            Id = "perf-usb-selective-suspend",
+            Name = "Disable USB Selective Suspend",
+            Description = "Keeps USB ports continuously powered so gaming mice, keyboards, and USB DACs maintain rock-steady polling latency.",
+            Category = TweakCategory.Performance,
+            RiskLevel = RiskLevel.Safe,
+            Reversibility = Reversibility.FullBackup,
+            TechnicalDetails = "HKLM\\SYSTEM\\CurrentControlSet\\Services\\USB\\DisableSelectiveSuspend = 1",
+            Actions =
+            [
+                new RegistryAction(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\USB", "DisableSelectiveSuspend", 1, RegistryValueKind.DWord, 0)
+            ]
+        },
+        new()
+        {
+            Id = "perf-disable-fast-startup",
+            Name = "Disable Fast Startup (Hiberboot)",
+            Description = "Forces a clean kernel/driver shutdown instead of saving kernel session state, preventing stale uptime and driver bugs.",
+            Category = TweakCategory.Performance,
+            RiskLevel = RiskLevel.Safe,
+            Reversibility = Reversibility.FullBackup,
+            TechnicalDetails = "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power\\HiberbootEnabled = 0",
+            Actions =
+            [
+                new RegistryAction(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled", 0, RegistryValueKind.DWord, 1)
+            ]
+        },
+        new()
+        {
+            Id = "perf-mmcss-gaming",
+            Name = "Optimize MMCSS Gaming & GPU Priority",
+            Description = "Raises Windows Multimedia Class Scheduler priority for games (GPU Priority = 8, High Scheduling & SFIO Priority).",
+            Category = TweakCategory.Performance,
+            RiskLevel = RiskLevel.Safe,
+            Reversibility = Reversibility.FullBackup,
+            TechnicalDetails = "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games\\GPU Priority=8, Priority=6, Scheduling Category=High, SFIO Priority=High",
+            Actions =
+            [
+                new RegistryAction(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "GPU Priority", 8, RegistryValueKind.DWord, 2),
+                new RegistryAction(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "Priority", 6, RegistryValueKind.DWord, 2),
+                new RegistryAction(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "Scheduling Category", "High", RegistryValueKind.String, "Medium"),
+                new RegistryAction(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "SFIO Priority", "High", RegistryValueKind.String, "Normal")
+            ]
+        },
+        new()
+        {
+            Id = "perf-audio-low-latency",
+            Name = "Optimize Audio Priority & Disable Ducking",
+            Description = "Sets Windows MMCSS Audio task priority to High and stops Windows from auto-lowering audio volume during voice calls.",
+            Category = TweakCategory.Performance,
+            RiskLevel = RiskLevel.Safe,
+            Reversibility = Reversibility.FullBackup,
+            TechnicalDetails = "HKCU\\SOFTWARE\\Microsoft\\Multimedia\\Audio\\UserDuckingPreference = 3\nHKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio\\Priority=6, Scheduling Category=High",
+            Actions =
+            [
+                new RegistryAction(RegistryHive.CurrentUser, @"SOFTWARE\Microsoft\Multimedia\Audio", "UserDuckingPreference", 3, RegistryValueKind.DWord, 0),
+                new RegistryAction(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio", "Priority", 6, RegistryValueKind.DWord, 2),
+                new RegistryAction(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio", "Scheduling Category", "High", RegistryValueKind.String, "Medium")
+            ]
+        },
 
         // ======================== 7. UI & EXPLORER ========================
         new()

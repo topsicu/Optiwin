@@ -82,13 +82,15 @@
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding IsSelected}" Value="False" />
+                            </MultiDataTrigger.Conditions>
                             <Setter TargetName="Pill" Property="Background" Value="{DynamicResource GlassHoverPillBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimaryBrush}" />
-                        </Trigger>
+                        </MultiDataTrigger>
                         <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource GlassActivePillBrush}" />
-                            <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource GlassActiveBorderBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimaryBrush}" />
                         </DataTrigger>
                     </ControlTemplate.Triggers>

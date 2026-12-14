@@ -10,7 +10,8 @@
     <AssemblyName>Optiwin</AssemblyName>
     <RootNamespace>Optiwin.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
+    <ApplicationIcon>Assets\Optiwin.ico</ApplicationIcon>
+    <Version>1.2.0</Version>
     <Company>Optiwin</Company>
     <Product>Optiwin</Product>
     <Description>Native portable Windows 10/11 optimization utility</Description>
@@ -27,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\Optiwin.ico" />
     <Resource Include="Shaders\LiquidGlass.ps" />
   </ItemGroup>
 

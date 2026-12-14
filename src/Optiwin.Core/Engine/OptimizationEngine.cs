@@ -173,38 +173,43 @@ public sealed class OptimizationEngine
         for (var i = snapshot.Entries.Count - 1; i >= 0; i--)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var entry = snapshot.Entries[i];
-            try
-            {
-                switch (entry)
-                {
-                    case RegistryBackupEntry reg:
-                        _registry.RestoreValue(reg);
-                        break;
-                    case RegistryKeyBackupEntry regKey:
-                        _registry.RestoreKey(regKey);
-                        break;
-                    case ServiceBackupEntry svc:
-                        _services.Restore(svc);
-                        break;
-                    case ScheduledTaskBackupEntry task:
-                        await _tasks.RestoreAsync(task, cancellationToken).ConfigureAwait(false);
-                        break;
-                    case PowerPlanBackupEntry power:
-                        await _power.RestoreAsync(power, cancellationToken).ConfigureAwait(false);
-                        break;
-                    case DnsBackupEntry dns:
-                        await _network.RestoreDnsAsync(dns, cancellationToken).ConfigureAwait(false);
-                        break;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Error("Restore", $"Failed to restore entry ({entry.Summary}): {ex.Message}");
-            }
+            await RestoreEntryAsync(snapshot.Entries[i], cancellationToken).ConfigureAwait(false);
         }
 
         _logger.Success("Restore", $"Finished restoring snapshot '{snapshot.Id}'.");
+    }
+
+    public async Task RestoreEntryAsync(BackupEntry entry, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        try
+        {
+            switch (entry)
+            {
+                case RegistryBackupEntry reg:
+                    _registry.RestoreValue(reg);
+                    break;
+                case RegistryKeyBackupEntry regKey:
+                    _registry.RestoreKey(regKey);
+                    break;
+                case ServiceBackupEntry svc:
+                    _services.Restore(svc);
+                    break;
+                case ScheduledTaskBackupEntry task:
+                    await _tasks.RestoreAsync(task, cancellationToken).ConfigureAwait(false);
+                    break;
+                case PowerPlanBackupEntry power:
+                    await _power.RestoreAsync(power, cancellationToken).ConfigureAwait(false);
+                    break;
+                case DnsBackupEntry dns:
+                    await _network.RestoreDnsAsync(dns, cancellationToken).ConfigureAwait(false);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Restore", $"Failed to restore entry ({entry.Summary}): {ex.Message}");
+        }
     }
 
     private (bool Applied, string? OptionKey) EvaluateTweakState(

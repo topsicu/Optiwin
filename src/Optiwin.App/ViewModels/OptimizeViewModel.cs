@@ -31,6 +31,13 @@ public sealed partial class CategoryPillViewModel : ObservableObject
     }
 }
 
+public sealed record PreApplyItemViewModel(
+    string Title,
+    string ActionBadge,
+    string BadgeHex,
+    string? WarningLabel,
+    bool IsWarning);
+
 public sealed partial class OptimizeViewModel : ObservableObject
 {
     private readonly IWindowsEditionModule _editionModule;
@@ -44,10 +51,14 @@ public sealed partial class OptimizeViewModel : ObservableObject
 
     private readonly List<TweakItemViewModel> _allTweaks = new();
 
+    public event Action? CategoryChanged;
+
     public ObservableCollection<CategoryPillViewModel> Categories { get; } = new();
     public ObservableCollection<TweakItemViewModel> FilteredTweaks { get; } = new();
     public ObservableCollection<CleanupItemViewModel> CleanupItems { get; } = new();
     public ObservableCollection<PresetProfile> BuiltInPresets { get; } = new();
+    public ObservableCollection<TweakDefinition> ScoreRecommendations { get; } = new();
+    public ObservableCollection<PreApplyItemViewModel> PreApplyItems { get; } = new();
 
     public IReadOnlyList<string> RiskFilterOptions { get; } = ["All Risks", "Safe", "Moderate", "Advanced"];
     public IReadOnlyList<string> StateFilterOptions { get; } = ["All States", "Enabled", "Disabled", "Pending Changes"];
@@ -87,6 +98,33 @@ public sealed partial class OptimizeViewModel : ObservableObject
 
     [ObservableProperty]
     private long _totalReclaimableBytes;
+
+    [ObservableProperty]
+    private int _tweakGridColumns = 2;
+
+    [ObservableProperty]
+    private int _scorePercent = 100;
+
+    [ObservableProperty]
+    private string _scoreBadgeText = "Scanning...";
+
+    [ObservableProperty]
+    private string _scoreSummaryText = string.Empty;
+
+    [ObservableProperty]
+    private bool _isScorePanelOpen;
+
+    [ObservableProperty]
+    private bool _hasRecommendations;
+
+    [ObservableProperty]
+    private bool _isPreApplyOpen;
+
+    [ObservableProperty]
+    private bool _hasHighRiskOrIrreversiblePending;
+
+    [ObservableProperty]
+    private string _preApplyWarningSummary = string.Empty;
 
     public bool IsCleanupCategorySelected => SelectedCategory?.Category == TweakCategory.Cleanup;
     public int TotalPendingActions => PendingTweakCount + SelectedCleanupCount;
@@ -167,6 +205,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
                 }
             }
 
+            UpdateOptimizationScore(states);
             RefreshCountsAndFilters();
         }
         finally
@@ -197,6 +236,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
     private void SelectCategory(CategoryPillViewModel? category)
     {
         if (category is null) return;
+        var changed = !ReferenceEquals(SelectedCategory, category);
         SelectedCategory = category;
         foreach (var c in Categories)
         {
@@ -205,6 +245,31 @@ public sealed partial class OptimizeViewModel : ObservableObject
 
         OnPropertyChanged(nameof(IsCleanupCategorySelected));
         ApplyFilter();
+
+        if (changed)
+        {
+            CategoryChanged?.Invoke();
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleScorePanel() => IsScorePanelOpen = !IsScorePanelOpen;
+
+    [RelayCommand]
+    private void SelectSafeRecommendations()
+    {
+        var recIds = ScoreRecommendations.Select(r => r.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in _allTweaks)
+        {
+            if (recIds.Contains(item.Definition.Id))
+            {
+                item.DesiredApplied = true;
+            }
+        }
+
+        IsScorePanelOpen = false;
+        RefreshCountsAndFilters();
+        _logger.Info("Score", $"Queued {recIds.Count} safe recommended optimization(s).");
     }
 
     [RelayCommand]
@@ -234,7 +299,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
         }
 
         RefreshCountsAndFilters();
-        _logger.Info("Preset", $"Loaded preset '{preset.Name}' into pending selection (click Apply Selected to execute).");
+        _logger.Info("Preset", $"Loaded preset '{preset.Name}' into pending selection (click Apply Selected to review & execute).");
     }
 
     [RelayCommand]
@@ -248,7 +313,83 @@ public sealed partial class OptimizeViewModel : ObservableObject
         {
             clean.IsSelected = false;
         }
+        IsPreApplyOpen = false;
         RefreshCountsAndFilters();
+    }
+
+    [RelayCommand]
+    private void OpenPreApplySummary()
+    {
+        if (IsBusy || !HasPendingActions) return;
+
+        PreApplyItems.Clear();
+        var warningCount = 0;
+
+        foreach (var item in _allTweaks.Where(t => t.IsPendingChange))
+        {
+            var actionText = item.DesiredApplied ? "ENABLE" : "REVERT";
+            var actionHex = item.DesiredApplied ? "#2563EB" : "#64748B";
+
+            string? warnLabel = null;
+            var isWarn = false;
+            if (item.Definition.RiskLevel == RiskLevel.Advanced)
+            {
+                warnLabel = "Advanced";
+                isWarn = true;
+            }
+            else if (item.Definition.Reversibility == Reversibility.ReinstallViaStore && item.DesiredApplied)
+            {
+                warnLabel = "Store Reinstall";
+                isWarn = true;
+            }
+            else if (item.Definition.Reversibility == Reversibility.DestructiveCleanup && item.DesiredApplied)
+            {
+                warnLabel = "One-Shot";
+                isWarn = true;
+            }
+            else if (item.Definition.RiskLevel == RiskLevel.Moderate)
+            {
+                warnLabel = "Moderate";
+            }
+
+            if (isWarn) warningCount++;
+
+            PreApplyItems.Add(new PreApplyItemViewModel(
+                item.Definition.Name,
+                actionText,
+                actionHex,
+                warnLabel,
+                isWarn));
+        }
+
+        var selectedCleanups = CleanupItems.Where(c => c.IsSelected).ToList();
+        foreach (var c in selectedCleanups)
+        {
+            warningCount++;
+            PreApplyItems.Add(new PreApplyItemViewModel(
+                c.Target.Name,
+                $"CLEAN {c.FormattedSize}",
+                "#D97706",
+                "Permanent Delete",
+                IsWarning: true));
+        }
+
+        HasHighRiskOrIrreversiblePending = warningCount > 0;
+        PreApplyWarningSummary = warningCount > 0
+            ? $"{warningCount} item(s) are Advanced, permanent file cleanups, or require Microsoft Store reinstall if reverted."
+            : string.Empty;
+
+        IsPreApplyOpen = true;
+    }
+
+    [RelayCommand]
+    private void ClosePreApplySummary() => IsPreApplyOpen = false;
+
+    [RelayCommand]
+    private async Task ConfirmAndApplyAsync()
+    {
+        IsPreApplyOpen = false;
+        await ApplySelectedAsync();
     }
 
     [RelayCommand]
@@ -363,6 +504,21 @@ public sealed partial class OptimizeViewModel : ObservableObject
     partial void OnSelectedRiskFilterChanged(string value) => ApplyFilter();
     partial void OnSelectedStateFilterChanged(string value) => ApplyFilter();
 
+    private void UpdateOptimizationScore(IReadOnlyList<TweakLiveState> states)
+    {
+        var result = OptimizationScoreCalculator.Calculate(_editionModule, states);
+        ScorePercent = result.ScorePercent;
+        ScoreBadgeText = $"{result.ScorePercent}% Optimized";
+        ScoreSummaryText = $"{result.AppliedSafeCount} of {result.TotalSafeCount} Safe baseline optimizations active";
+
+        ScoreRecommendations.Clear();
+        foreach (var rec in result.TopRecommendations)
+        {
+            ScoreRecommendations.Add(rec);
+        }
+        HasRecommendations = ScoreRecommendations.Count > 0;
+    }
+
     private void InitializeCategories()
     {
         var items = new (TweakCategory Cat, string Title)[]
@@ -396,6 +552,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
         OnPropertyChanged(nameof(TotalPendingActions));
         OnPropertyChanged(nameof(HasPendingActions));
         OnPropertyChanged(nameof(PendingSummaryText));
+        if (!HasPendingActions) IsPreApplyOpen = false;
         _onPendingCountChanged(TotalPendingActions);
     }
 
@@ -414,6 +571,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
         OnPropertyChanged(nameof(TotalPendingActions));
         OnPropertyChanged(nameof(HasPendingActions));
         OnPropertyChanged(nameof(PendingSummaryText));
+        if (!HasPendingActions) IsPreApplyOpen = false;
         _onPendingCountChanged(TotalPendingActions);
 
         if (reapplyFilter)

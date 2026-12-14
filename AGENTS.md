@@ -24,7 +24,8 @@ Optiwin/
 ├── AGENTS.md
 ├── scripts/
 │   ├── compile-shaders.ps1         # Compiles HLSL ps_3_0 pixel shader via d3dcompiler_47.dll
-│   └── publish-portable.ps1        # Runs tests + publishes single-file dist/Optiwin.exe
+│   ├── generate-icon.ps1           # Generates multi-resolution Liquid Glass Optiwin.ico
+│   └── publish-portable.ps1        # Auto-closes running app, runs tests + publishes dist/Optiwin.exe
 ├── src/
 │   ├── Optiwin.Core/               # OS-agnostic engine, models, storage, Win10 & Win11 editions
 │   │   ├── Detection/              # OsVersionDetector (Build < 22000 => Win10, >= 22000 => Win11), SystemInfoService
@@ -35,11 +36,12 @@ Optiwin/
 │   │   │   └── Win11/Win11EditionModule.cs
 │   │   ├── Engine/                 # RegistryHelper, ServiceHelper, ScheduledTaskHelper, AppxHelper,
 │   │   │                           # NetworkHelper, PowerPlanHelper, CleanupEngine, RestorePointService,
-│   │   │                           # ExplorerHelper, OptimizationEngine
+│   │   │                           # ExplorerHelper, OptimizationScoreCalculator, OptimizationEngine
 │   │   ├── Models/                 # TweakDefinition, TweakActions, BackupSnapshot, PresetProfile, etc.
 │   │   └── Storage/                # AppDataPaths, AppLogger, SettingsStore, BackupStore, ProfileStore
 │   └── Optiwin.App/                # Native WPF (.NET 8) Liquid Glass UI shell
 │       ├── app.manifest            # UAC requireAdministrator + PerMonitorV2 DPI + Win10/11 GUID
+│       ├── Assets/                 # Multi-resolution Optiwin.ico (embedded app & window icon)
 │       ├── Navigation/             # IAppTab + BuiltInTabs (OptimizeTab, BackupsTab, SettingsTab)
 │       ├── Controls/               # LiquidGlassPanel + LiquidGlassShaderEffect (ps_3_0), TweakCard, ConsoleDrawer
 │       ├── Shaders/                # LiquidGlass.hlsl + compiled LiquidGlass.ps (embedded resource)
@@ -130,6 +132,16 @@ dotnet test Optiwin.sln -c Release
 ---
 
 ## Changelog
+
+### v1.2.0 — Faza 2: Visual Polish, Custom `.ico`, Live Liquid Glass Controls, 2-Col Grid & Optimize/Backups Pro
+- **Custom Multi-Resolution `.ico`**: Added `scripts/generate-icon.ps1` producing `Assets/Optiwin.ico` (16–256px macOS/iOS 26 obsidian squircle + cyan-blue bolt) embedded as the executable and `MainWindow` icon.
+- **Sliding Liquid Glass Nav Pill & Page Transitions**: Added spring-eased (`BackEase`) `ActiveNavIndicator` sliding pill inside `MainWindow`'s floating menu (using compact tab labels ready for Phase 3–5 tabs) plus smooth fade/slide transitions on tab and category switches.
+- **Live Liquid Glass Personalization & Accent Colors**: Extended `AppSettings` (`SettingsStore.cs`) and `ThemeManager.cs` with 6 custom Accent Colors (`Blue`, `Violet`, `Emerald`, `Amber`, `Rose`, `Monochrome`), 3 Glass Material presets (`Clear`, `Frosted`, `Smoked`), and 4 live sliders (*Blur*, *Refraction*, *Darkness*, *Edge Dispersion*) updating all `LiquidGlassPanel` instances in real time.
+- **Responsive 2-Column Tweak Grid**: `OptimizeView` dynamically switches between 2 columns (`>= 1060px`) and 1 column using `UniformGrid`.
+- **PC Optimization Score & Recommendations**: Added `OptimizationScoreCalculator` + discreet score chip in `OptimizeView` with one-click Safe baseline recommendations.
+- **Inline Liquid Glass Pre-Apply Summary & Warnings**: Clicking `Apply Selected` opens an inline review drawer above the bottom capsule highlighting `Advanced` or non-JSON-reversible changes (`Warning20`) before confirming.
+- **Granular Single-Entry Undo**: Added `OptimizationEngine.RestoreEntryAsync` and per-entry `Restore` buttons inside `BackupsView` snapshots.
+- **Extended Gaming & Latency Tweaks**: Added `perf-disable-mpo`, `perf-usb-selective-suspend`, `perf-disable-fast-startup`, `perf-mmcss-gaming`, and `perf-audio-low-latency` to `SharedTweaksCatalog` and both `Gaming / Low Latency` presets.
 
 ### v1.1.2 — Native HLSL Port of `ybouane/liquidglass`
 - Ported [`ybouane/liquidglass`](https://github.com/ybouane/liquidglass)'s optical GLSL pipeline (`rrSDF`, `bevelHeight` curved cross-section, dual-surface biconvex & dome refraction, edge chromatic aberration, edge-weighted 8-tap optical blur, multi-light Blinn-Phong specular, top-biased inner stroke, Fresnel rim, and padded `20px` outer/contact shadow) into `Shaders/LiquidGlass.hlsl` (`ps_3_0`).

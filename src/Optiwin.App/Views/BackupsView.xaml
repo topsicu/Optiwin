@@ -15,7 +15,7 @@
                                Foreground="{DynamicResource GlassTextPrimaryBrush}"
                                FontSize="20"
                                FontWeight="SemiBold" />
-                    <TextBlock Text="Every Apply batch automatically saves exact original Registry, Service, Task, Power Plan, and DNS values before making changes."
+                    <TextBlock Text="Restore an entire batch snapshot or roll back individual Registry, Service, Task, Power Plan, and DNS entries."
                                Foreground="{DynamicResource GlassTextSecondaryBrush}"
                                FontSize="12.5"
                                Margin="0,4,0,0" />
@@ -88,7 +88,7 @@
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <ui:Button Content="Restore Snapshot"
+                                        <ui:Button Content="Restore All"
                                                    Appearance="Primary"
                                                    Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                    CommandParameter="{Binding}"
@@ -100,16 +100,50 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <Expander Header="Inspect backed-up values" Margin="0,10,0,0">
-                                    <ItemsControl ItemsSource="{Binding EntrySummaries}" Margin="0,6,0,0">
+                                <Expander Header="Inspect &amp; restore individual entries" Margin="0,10,0,0">
+                                    <ItemsControl ItemsSource="{Binding Entries}" Margin="0,6,0,0">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding}"
-                                                           Foreground="{DynamicResource GlassTextSecondaryBrush}"
-                                                           FontFamily="Consolas"
-                                                           FontSize="11.5"
-                                                           TextWrapping="Wrap"
-                                                           Margin="0,2" />
+                                                <Border BorderBrush="{DynamicResource GlassDividerBrush}"
+                                                        BorderThickness="0,1,0,0"
+                                                        Padding="4,6">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <TextBlock Grid.Column="0"
+                                                                   Text="{Binding Summary}"
+                                                                   Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                                                   FontFamily="Consolas"
+                                                                   FontSize="11.5"
+                                                                   TextWrapping="Wrap"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="0,0,12,0" />
+
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Border Style="{StaticResource BadgeBorderStyle}"
+                                                                    Background="#16A34A"
+                                                                    Margin="0,0,8,0"
+                                                                    Visibility="{Binding IsRestored, Converter={StaticResource BoolToVis}}">
+                                                                <TextBlock Text="Restored" Foreground="White" FontSize="10.5" FontWeight="SemiBold" />
+                                                            </Border>
+
+                                                            <ui:Button Appearance="Secondary"
+                                                                       Padding="9,4"
+                                                                       Command="{Binding DataContext.RestoreSingleEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                       CommandParameter="{Binding}"
+                                                                       IsEnabled="{Binding IsRestoring, Converter={StaticResource InverseBool}}"
+                                                                       ToolTip="Restore only this entry">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <ui:SymbolIcon Symbol="ArrowUndo20" FontSize="13" Margin="0,0,5,0" />
+                                                                    <TextBlock Text="Restore" FontSize="11.5" />
+                                                                </StackPanel>
+                                                            </ui:Button>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
