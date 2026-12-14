@@ -129,6 +129,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             _services.GetRequiredService<BackupsViewModel>().Refresh();
         }
+        else if (item.Id == "apps")
+        {
+            _ = _services.GetRequiredService<AppsViewModel>().EnsureInitializedAsync();
+        }
+        else if (item.Id == "startup")
+        {
+            _ = _services.GetRequiredService<StartupViewModel>().EnsureInitializedAsync();
+        }
     }
 
     [RelayCommand]

@@ -12,6 +12,8 @@ using Optiwin.Core.Editions.Win10;
 using Optiwin.Core.Editions.Win11;
 using Optiwin.Core.Engine;
 using Optiwin.Core.Models;
+using Optiwin.Core.Software;
+using Optiwin.Core.Startup;
 using Optiwin.Core.Storage;
 using Wpf.Ui.Appearance;
 
@@ -130,9 +132,13 @@ public partial class App : Application
         services.AddSingleton<RestorePointService>();
         services.AddSingleton<ExplorerHelper>();
         services.AddSingleton<OptimizationEngine>();
+        services.AddSingleton<WingetService>();
+        services.AddSingleton<StartupManagerService>();
 
-        // Extensible Sidebar Tabs
+        // Extensible Sidebar / Floating Tabs
         services.AddSingleton<IAppTab, OptimizeTab>();
+        services.AddSingleton<IAppTab, AppsTab>();
+        services.AddSingleton<IAppTab, StartupTab>();
         services.AddSingleton<IAppTab, BackupsTab>();
         services.AddSingleton<IAppTab, SettingsTab>();
 
@@ -151,6 +157,8 @@ public partial class App : Application
                 mainVm.NotifyRestartRequired,
                 mainVm.UpdatePendingCount);
         });
+        services.AddSingleton<AppsViewModel>();
+        services.AddSingleton<StartupViewModel>();
         services.AddSingleton<BackupsViewModel>(sp =>
         {
             var optVm = sp.GetRequiredService<OptimizeViewModel>();
@@ -164,6 +172,8 @@ public partial class App : Application
 
         services.AddSingleton<MainWindow>();
         services.AddSingleton<OptimizeView>();
+        services.AddSingleton<AppsView>();
+        services.AddSingleton<StartupView>();
         services.AddSingleton<BackupsView>();
         services.AddSingleton<SettingsView>();
     }

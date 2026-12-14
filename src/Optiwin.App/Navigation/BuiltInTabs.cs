@@ -15,12 +15,34 @@ public sealed class OptimizeTab : IAppTab
     public Type ViewType => typeof(OptimizeView);
 }
 
+public sealed class AppsTab : IAppTab
+{
+    public string Id => "apps";
+    public string Title => "Apps";
+    public SymbolRegular Icon => SymbolRegular.Apps24;
+    public int Order => 1;
+    public TabPlacement Placement => TabPlacement.Primary;
+    public Type ViewModelType => typeof(AppsViewModel);
+    public Type ViewType => typeof(AppsView);
+}
+
+public sealed class StartupTab : IAppTab
+{
+    public string Id => "startup";
+    public string Title => "Startup";
+    public SymbolRegular Icon => SymbolRegular.Rocket24;
+    public int Order => 2;
+    public TabPlacement Placement => TabPlacement.Primary;
+    public Type ViewModelType => typeof(StartupViewModel);
+    public Type ViewType => typeof(StartupView);
+}
+
 public sealed class BackupsTab : IAppTab
 {
     public string Id => "backups";
     public string Title => "Backups";
     public SymbolRegular Icon => SymbolRegular.History24;
-    public int Order => 1;
+    public int Order => 3;
     public TabPlacement Placement => TabPlacement.Primary;
     public Type ViewModelType => typeof(BackupsViewModel);
     public Type ViewType => typeof(BackupsView);

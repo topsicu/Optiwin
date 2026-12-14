@@ -38,15 +38,17 @@ Optiwin/
 │   │   │                           # NetworkHelper, PowerPlanHelper, CleanupEngine, RestorePointService,
 │   │   │                           # ExplorerHelper, OptimizationScoreCalculator, OptimizationEngine
 │   │   ├── Models/                 # TweakDefinition, TweakActions, BackupSnapshot, PresetProfile, etc.
+│   │   ├── Software/               # SoftwareCatalog, WingetOutputParser, WingetService (Winget Hub)
+│   │   ├── Startup/                # StartupPathResolver, StartupApprovedHelper, StartupManagerService
 │   │   └── Storage/                # AppDataPaths, AppLogger, SettingsStore, BackupStore, ProfileStore
 │   └── Optiwin.App/                # Native WPF (.NET 8) Liquid Glass UI shell
 │       ├── app.manifest            # UAC requireAdministrator + PerMonitorV2 DPI + Win10/11 GUID
 │       ├── Assets/                 # Multi-resolution Optiwin.ico (embedded app & window icon)
-│       ├── Navigation/             # IAppTab + BuiltInTabs (OptimizeTab, BackupsTab, SettingsTab)
+│       ├── Navigation/             # IAppTab + BuiltInTabs (Optimize, Apps, Startup, Backups, Settings)
 │       ├── Controls/               # LiquidGlassPanel + LiquidGlassShaderEffect (ps_3_0), TweakCard, ConsoleDrawer
 │       ├── Shaders/                # LiquidGlass.hlsl + compiled LiquidGlass.ps (embedded resource)
-│       ├── ViewModels/             # MainWindowViewModel, OptimizeViewModel, BackupsViewModel, SettingsViewModel
-│       ├── Views/                  # MainWindow (custom macOS top bar + floating glass menu), OptimizeView, BackupsView, SettingsView
+│       ├── ViewModels/             # MainWindow, Optimize, Apps, Startup, Backups, Settings ViewModels
+│       ├── Views/                  # MainWindow (macOS top bar + sliding glass menu), Optimize, Apps, Startup, Backups, Settings Views
 │       ├── Converters/             # Risk colors, log severity colors, byte formatting, reversibility text
 │       └── Resources/              # GlassThemeDark.xaml, GlassThemeLight.xaml, ThemeManager.cs, ThemeStyles.xaml
 └── tests/
@@ -132,6 +134,14 @@ dotnet test Optiwin.sln -c Release
 ---
 
 ## Changelog
+
+### v1.3.0 — Faza 3: `Apps` (Winget Hub) & `Startup` (Startup Manager) Tabs
+- **Apps Tab (`AppsView` / `WingetService`)**:
+  - Added curated 50+ app catalog across 6 categories (*Browsers*, *Gaming*, *Communication*, *Media*, *Utilities*, *Dev & Runtimes*) with responsive 2-column cards, live `winget list` Installed detection, batch silent install queue (`Install Selected`), inline `Uninstall` confirmation, **Updates** mode (`winget upgrade` selective & `Upgrade All`), and free **Winget Search** across the entire repository.
+- **Startup Tab (`StartupView` / `StartupManagerService`)**:
+  - Scans `HKCU`/`HKLM` `Run` & `RunOnce`, `WOW6432Node\...\Run`, User & All Users Startup folders, and non-Microsoft Logon Scheduled Tasks.
+  - Supports non-destructive Task-Manager-synced ON/OFF toggling (`StartupApproved` 12-byte binary format) with automatic JSON backup to `BackupStore`, `Open File Location`, search/source/state filters, and inline-confirmed entry deletion.
+- **Navigation Order**: Updated `BuiltInTabs` to `Optimize · Apps · Startup · Backups | Settings` with lazy initialization on first tab open.
 
 ### v1.2.0 — Faza 2: Visual Polish, Custom `.ico`, Live Liquid Glass Controls, 2-Col Grid & Optimize/Backups Pro
 - **Custom Multi-Resolution `.ico`**: Added `scripts/generate-icon.ps1` producing `Assets/Optiwin.ico` (16–256px macOS/iOS 26 obsidian squircle + cyan-blue bolt) embedded as the executable and `MainWindow` icon.

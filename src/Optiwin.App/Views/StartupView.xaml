@@ -1,0 +1,180 @@
+<UserControl x:Class="Optiwin.App.Views.StartupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:Optiwin.App.Controls">
+    <Grid>
+        <ScrollViewer x:Name="StartupBackdropSource"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="28,78,28,44" MaxWidth="1120">
+
+                <!-- Header -->
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Startup Manager"
+                                       Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,12,0" />
+                            <Border Style="{StaticResource HeaderChipStyle}">
+                                <TextBlock Text="{Binding SummaryBadgeText}"
+                                           Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                           FontSize="12"
+                                           FontWeight="Medium" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="Toggle startup apps non-destructively (synced with Windows Task Manager via StartupApproved) with automatic JSON backup."
+                                   Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                   FontSize="12.5"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <ui:Button Grid.Column="1"
+                               Appearance="Secondary"
+                               Command="{Binding ScanCommand}"
+                               IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                               VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowClockwise20" Margin="0,0,6,0" />
+                            <TextBlock Text="Rescan" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ui:Button>
+                </Grid>
+
+                <!-- Search & Filters -->
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="165" />
+                        <ColumnDefinition Width="145" />
+                    </Grid.ColumnDefinitions>
+
+                    <ui:TextBox Grid.Column="0"
+                                PlaceholderText="Search startup entries by name, command, or path..."
+                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                Margin="0,0,10,0" />
+
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{Binding SourceFilterOptions}"
+                              SelectedItem="{Binding SelectedSourceFilter}"
+                              Margin="0,0,10,0" />
+
+                    <ComboBox Grid.Column="2"
+                              ItemsSource="{Binding StateFilterOptions}"
+                              SelectedItem="{Binding SelectedStateFilter}" />
+                </Grid>
+
+                <!-- Empty State -->
+                <Border Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"
+                        Background="{DynamicResource GlassCardBrush}"
+                        BorderBrush="{DynamicResource GlassCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="28">
+                    <StackPanel HorizontalAlignment="Center">
+                        <ui:SymbolIcon Symbol="Rocket24" FontSize="30" Opacity="0.65" Margin="0,0,0,8" />
+                        <TextBlock Text="No startup entries match the current filter"
+                                   Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                   FontSize="14.5"
+                                   FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Startup Entries List -->
+                <ItemsControl ItemsSource="{Binding FilteredItems}"
+                              Visibility="{Binding IsEmpty, Converter={StaticResource InverseBoolToVis}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource GlassCardBrush}"
+                                    BorderBrush="{DynamicResource GlassCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="16,12"
+                                    Margin="0,0,0,8"
+                                    ToolTip="{Binding Command}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                        <WrapPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                            <TextBlock Text="{Binding Name}"
+                                                       Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,8,2" />
+                                            <Border Style="{StaticResource HeaderChipStyle}" Margin="0,0,6,2">
+                                                <TextBlock Text="{Binding SourceDisplayName}"
+                                                           Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                                           FontSize="11" />
+                                            </Border>
+                                        </WrapPanel>
+                                        <TextBlock Text="{Binding ExecutableDisplay}"
+                                                   Foreground="{DynamicResource GlassTextSecondaryBrush}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11.5"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Button Appearance="Secondary"
+                                                   Padding="8,5"
+                                                   Margin="0,0,6,0"
+                                                   ToolTip="Open File Location"
+                                                   Command="{Binding DataContext.OpenLocationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                   CommandParameter="{Binding}">
+                                            <ui:SymbolIcon Symbol="FolderOpen20" FontSize="14" />
+                                        </ui:Button>
+
+                                        <ui:Button Appearance="Secondary"
+                                                   Padding="8,5"
+                                                   Margin="0,0,12,0"
+                                                   ToolTip="Delete Startup Entry"
+                                                   Command="{Binding DataContext.RequestDeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                   CommandParameter="{Binding}">
+                                            <ui:SymbolIcon Symbol="Delete20" FontSize="14" />
+                                        </ui:Button>
+
+                                        <ui:ToggleSwitch IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Floating Delete Confirmation Pill -->
+        <controls:LiquidGlassPanel BackdropTarget="{Binding ElementName=StartupBackdropSource}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Bottom"
+                                   Margin="24,0,24,18"
+                                   GlassCornerRadius="18"
+                                   Visibility="{Binding HasPendingDelete, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal" Margin="16,10">
+                <ui:SymbolIcon Symbol="Warning20" Foreground="#FBBF24" Margin="0,0,8,0" />
+                <TextBlock Text="{Binding PendingDeletePrompt}"
+                           Foreground="{DynamicResource GlassTextPrimaryBrush}"
+                           FontSize="12.5"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           MaxWidth="560"
+                           TextWrapping="Wrap"
+                           Margin="0,0,14,0" />
+                <ui:Button Content="Cancel" Appearance="Secondary" Command="{Binding CancelDeleteCommand}" Padding="12,5" Margin="0,0,6,0" />
+                <ui:Button Content="Confirm Delete" Appearance="Primary" Command="{Binding ConfirmDeleteCommand}" Padding="14,5" />
+            </StackPanel>
+        </controls:LiquidGlassPanel>
+    </Grid>
+</UserControl>
